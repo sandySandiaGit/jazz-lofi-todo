@@ -126,7 +126,6 @@ This project is built strictly for **educational, non-commercial portfolio purpo
 * **Frontend Framework**: React 19, Vite, Tailwind CSS
 * **Local-First Engine**: `jazz-tools` (`2.0.0-beta.5`)
 * **Local Storage & Database Engine**: Embedded **SQLite** (via WebAssembly (WASM)) persisted in **IndexedDB** (`jazz-idb`) & **OPFS**
-* **Backend Architecture**: Express / Vercel **Serverless** Function backend proxy (`api/jazz.ts`) mounted on `/jazz`
 * **Backend Architecture**: Persistent Express + WebSocket backend proxy (`api/jazz.ts`) mounted on `/jazz` (also serving the built Vite static frontend)
 * **Offline & PWA**: Custom Cache-First Service Worker
 * **Deployment**: Render (serves both the static Vite frontend with custom COOP/COEP headers and the Express/WebSocket `/jazz` proxy).
