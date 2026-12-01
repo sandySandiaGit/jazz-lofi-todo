@@ -1,4 +1,4 @@
-const CACHE_NAME = "jazz-pwa-v48";
+const CACHE_NAME = "jazz-pwa-v49";
 const STATIC_SHELL = ["/", "/index.html"];
 
 // 1. INSTALL : Precache uniquement le shell de l'application (sans scan récursif fragile):

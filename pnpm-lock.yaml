@@ -27,8 +27,8 @@ importers:
         specifier: ^5.3.0
         version: 5.3.0
       jazz-tools:
-        specifier: 2.0.0-beta.5
-        version: 2.0.0-beta.5(react@19.2.8)(ws@8.22.2)
+        specifier: 2.0.0-beta.6
+        version: 2.0.0-beta.6(react@19.2.8)(ws@8.22.2)
       react:
         specifier: ^19.2.8
         version: 19.2.8
@@ -530,30 +530,30 @@ packages:
       '@fortawesome/fontawesome-svg-core': ~6 || ~7
       react: ^18.0.0 || ^19.0.0
 
-  '@garden-co/jazz-napi-darwin-arm64@2.0.0-beta.5':
-    resolution: {integrity: sha512-+xZW02yAYjJVwpryi20xcMZVuUc2lnGV+GCzuuKdHmQN5YyQoGZKLqFuAlLcC+v7hxHqEb/ciJTlomq1f0iKWg==}
+  '@garden-co/jazz-napi-darwin-arm64@2.0.0-beta.6':
+    resolution: {integrity: sha512-OSm8BBBXPNejW/MFYIuBN8i8flkDxBo29KSBJjYSUcXCRpNZARH2O7egC1otVp4nfJE1SeeiLDNszV8+O2UaEw==}
     cpu: [arm64]
     os: [darwin]
 
-  '@garden-co/jazz-napi-darwin-x64@2.0.0-beta.5':
-    resolution: {integrity: sha512-2BScApgY9eJSseKNypfkVxknXjjFgfu815K7KywseyFyq09BRAruFk34p5TUbFO4N7e5Sr18Ze84prs8dRRpWA==}
+  '@garden-co/jazz-napi-darwin-x64@2.0.0-beta.6':
+    resolution: {integrity: sha512-fU99KKdCWmTLDHzUEfTeZ47zMtsgKl7p9+KHZhFetrudebk8J8H+zTOXza7gP/3hS333SdpSro2OViZDIvpH8g==}
     cpu: [x64]
     os: [darwin]
 
-  '@garden-co/jazz-napi-linux-arm64-gnu@2.0.0-beta.5':
-    resolution: {integrity: sha512-ffJdB01d0Z1k8vnFMb5Ic9h3LNi4PR+QxMMYy4C778MndrNj8An5wThFNl0Rp3KAm6G3Mzj94Y28LvaVnQd7qA==}
+  '@garden-co/jazz-napi-linux-arm64-gnu@2.0.0-beta.6':
+    resolution: {integrity: sha512-nJMqGUiDy2vT9+tYc+8sEkfkFAtphB1sgdueKVb0Bnx5jFqvsROkaLZhas0m0yo86oXJcCSVrKfiv1b7NPnyHg==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@garden-co/jazz-napi-linux-x64-gnu@2.0.0-beta.5':
-    resolution: {integrity: sha512-IQQC/t6AMrPTUExtKvXZoyXefICAvqZKmg/hez7x/g811Ngk/YufTXWoj0AaCGTD5ejG3TgEokHO557tvH8oBw==}
+  '@garden-co/jazz-napi-linux-x64-gnu@2.0.0-beta.6':
+    resolution: {integrity: sha512-avkYGzBZY5CxtIv78UtxEyiIM8t8RKNqcDtEp8Pa9uwfLuMiNb8LwGO/9cDx+wezm0+ZrqdJoPGWNUcOH71v4w==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@garden-co/jazz-napi-win32-x64-msvc@2.0.0-beta.5':
-    resolution: {integrity: sha512-u9N6Os8ZVMIeW59SUm6XIFNPXs3ttGii/UWrsdTQEhLJvK9inwMqztD+FtT1pUFs7vz96d2LPJ8FqxZgMWPrcQ==}
+  '@garden-co/jazz-napi-win32-x64-msvc@2.0.0-beta.6':
+    resolution: {integrity: sha512-m0ZgwdxGQ9KYrYVqhqtix2AL2bO+rI5MS9ATps56XMcf2/JaINZNxRtPFj+Sa1sT02eJVonKcozAtbvgs1aImQ==}
     cpu: [x64]
     os: [win32]
 
@@ -1438,11 +1438,11 @@ packages:
   isexe@2.0.0:
     resolution: {integrity: sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw==}
 
-  jazz-napi@2.0.0-beta.5:
-    resolution: {integrity: sha512-dH/r/5v+/32gQsCdVe+8RuF9Au2rf4xEE79AqkTbdVSvhLCFJRkfA6UQyfeQITSd+nJTjR+1kr4Bijkq1Z75Uw==}
+  jazz-napi@2.0.0-beta.6:
+    resolution: {integrity: sha512-A4akz8sDNvUlclqdeCBJheRxUrNoDTgoo83H9BJ5hAxN2+VDhUQ6Lm3zh+v8uxyJB7zrsdHxW7JSkm+EBiRlLw==}
 
-  jazz-tools@2.0.0-beta.5:
-    resolution: {integrity: sha512-WbBKiPzbF8/j/8LynWzITyK0yI9lTMCA6FjgqgDQF3Eqnl+gRiYOm8iBx96xszLtIbJSDtDzYh4wxWTQPF5yVw==}
+  jazz-tools@2.0.0-beta.6:
+    resolution: {integrity: sha512-u8LnaS5yijj0Lc5Ajt9ge7wBklhk0mYGG5BlWD/YejA3UrDigKOcM+h+BAiTCYmNH1nL7AqC+cQ6l2uhgcY4/g==}
     engines: {node: '>=22.18'}
     hasBin: true
     peerDependencies:
@@ -1453,7 +1453,7 @@ packages:
       expo: '>=54'
       expo-crypto: '>=14.0.0'
       expo-secure-store: '>=14.0.0'
-      jazz-rn: 2.0.0-beta.5
+      jazz-rn: 2.0.0-beta.6
       prosemirror-model: ^1.22.0
       prosemirror-state: ^1.4.0
       prosemirror-view: ^1.33.0
@@ -1499,8 +1499,8 @@ packages:
       ws:
         optional: true
 
-  jazz-wasm@2.0.0-beta.5:
-    resolution: {integrity: sha512-m9iw18y2nKmfuaUHYMugdqwcvv5OisWXhR2dHA4xqWgir+xYgE7h0EyF2gpAncxlZDpWu/S9o5PiLqqqrkqlnw==}
+  jazz-wasm@2.0.0-beta.6:
+    resolution: {integrity: sha512-TFPOoo5eTxyJd6R61dDj2yDQzd/GYbG1uxhwc9djCqJ1aNSX1Bp8QKt1NHjquWolw5XZypiVBKx1B58+CtNBaA==}
 
   jiti@2.7.0:
     resolution: {integrity: sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ==}
@@ -2378,19 +2378,19 @@ snapshots:
       '@fortawesome/fontawesome-svg-core': 7.3.1
       react: 19.2.8
 
-  '@garden-co/jazz-napi-darwin-arm64@2.0.0-beta.5':
+  '@garden-co/jazz-napi-darwin-arm64@2.0.0-beta.6':
     optional: true
 
-  '@garden-co/jazz-napi-darwin-x64@2.0.0-beta.5':
+  '@garden-co/jazz-napi-darwin-x64@2.0.0-beta.6':
     optional: true
 
-  '@garden-co/jazz-napi-linux-arm64-gnu@2.0.0-beta.5':
+  '@garden-co/jazz-napi-linux-arm64-gnu@2.0.0-beta.6':
     optional: true
 
-  '@garden-co/jazz-napi-linux-x64-gnu@2.0.0-beta.5':
+  '@garden-co/jazz-napi-linux-x64-gnu@2.0.0-beta.6':
     optional: true
 
-  '@garden-co/jazz-napi-win32-x64-msvc@2.0.0-beta.5':
+  '@garden-co/jazz-napi-win32-x64-msvc@2.0.0-beta.6':
     optional: true
 
   '@humanfs/core@0.19.2':
@@ -3289,16 +3289,16 @@ snapshots:
 
   isexe@2.0.0: {}
 
-  jazz-napi@2.0.0-beta.5:
+  jazz-napi@2.0.0-beta.6:
     optionalDependencies:
-      '@garden-co/jazz-napi-darwin-arm64': 2.0.0-beta.5
-      '@garden-co/jazz-napi-darwin-x64': 2.0.0-beta.5
-      '@garden-co/jazz-napi-linux-arm64-gnu': 2.0.0-beta.5
-      '@garden-co/jazz-napi-linux-x64-gnu': 2.0.0-beta.5
-      '@garden-co/jazz-napi-win32-x64-msvc': 2.0.0-beta.5
+      '@garden-co/jazz-napi-darwin-arm64': 2.0.0-beta.6
+      '@garden-co/jazz-napi-darwin-x64': 2.0.0-beta.6
+      '@garden-co/jazz-napi-linux-arm64-gnu': 2.0.0-beta.6
+      '@garden-co/jazz-napi-linux-x64-gnu': 2.0.0-beta.6
+      '@garden-co/jazz-napi-win32-x64-msvc': 2.0.0-beta.6
     optional: true
 
-  jazz-tools@2.0.0-beta.5(react@19.2.8)(ws@8.22.2):
+  jazz-tools@2.0.0-beta.6(react@19.2.8)(ws@8.22.2):
     dependencies:
       '@noble/curves': 2.0.1
       '@noble/hashes': 2.0.1
@@ -3312,19 +3312,19 @@ snapshots:
       '@standard-schema/spec': 1.1.0
       esbuild: 0.27.7
       fs-native-extensions: 1.5.0
-      jazz-wasm: 2.0.0-beta.5
+      jazz-wasm: 2.0.0-beta.6
       jose: 6.2.10
       tr46: 5.1.1
       web-streams-polyfill: 4.3.0
       whatwg-url-without-unicode: 8.0.0-3
     optionalDependencies:
-      jazz-napi: 2.0.0-beta.5
+      jazz-napi: 2.0.0-beta.6
       react: 19.2.8
       ws: 8.22.2
     transitivePeerDependencies:
       - bare-url
 
-  jazz-wasm@2.0.0-beta.5: {}
+  jazz-wasm@2.0.0-beta.6: {}
 
   jiti@2.7.0: {}
 
