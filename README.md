@@ -2,7 +2,7 @@
 
 # Jazz v2 (beta) and React 19 FullyLoFi Very Tiny To-Do App
 
-A modern, fast, and offline-capable micro To-Do application built with **Jazz.tools v2 (beta.5)**, **React 19**, **Vite**, and **Tailwind CSS**. 
+A modern, fast, and offline-capable micro To-Do application built with **Jazz.tools v2 (beta.6)**, **React 19**, **Vite**, and **Tailwind CSS**. 
 
 The main purpose of this project was to experiment with **Jazz v2** 💙 and celebrate a deep passion for the **LoFi Philosophy** 💗. It demonstrates a true **Local-First architecture** paired with a custom **Cache-First Service Worker** to deliver **instant UI updates** and **seamless offline capabilities**.
 
@@ -124,7 +124,7 @@ This project is built strictly for **educational, non-commercial portfolio purpo
 ## Tech Stack
 
 * **Frontend Framework**: React 19, Vite, Tailwind CSS
-* **Local-First Engine**: `jazz-tools` (`2.0.0-beta.5`)
+* **Local-First Engine**: `jazz-tools` (`2.0.0-beta.6`)
 * **Local Storage & Database Engine**: Embedded **SQLite** (via WebAssembly (WASM)) persisted in **IndexedDB** (`jazz-idb`) & **OPFS**
 * **Backend Architecture**: Persistent Express + WebSocket backend proxy (`api/jazz.ts`) mounted on `/jazz` (also serving the built Vite static frontend)
 * **Offline & PWA**: Custom Cache-First Service Worker
@@ -178,8 +178,8 @@ pnpm build
 pnpm preview
 ```
 
-> 💡 **Note on Testing Offline Sync (`beta.5`):**
-> Browser DevTools network emulation (such as *Network > Offline* or *Application > Service Workers > Offline checkbox*) may not fully intercept background WebSocket channels or local inter-tab worker sync used by Jazz `beta.5`.
+> 💡 **Note on Testing Offline Sync (`beta.6`):**
+> Browser DevTools network emulation (such as *Network > Offline* or *Application > Service Workers > Offline checkbox*) may not fully intercept background WebSocket channels or local inter-tab worker sync used by Jazz `beta.6`.
 > 
 > To properly test offline mode and multi-device synchronization resilience, please test by temporarily **disabling your device's Wi-Fi / Ethernet connection** or switching to **Airplane Mode**.
 
