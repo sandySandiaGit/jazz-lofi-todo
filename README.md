@@ -214,7 +214,7 @@ Normal online edits don't flash `Sync (n)...` right away: the `3000ms` grace per
 - **Tooltip warning (browser tabs only):** Shown on `offline-pending` to remind the user to keep the tab open until reconnection if they are in private browsing or temporary storage. Hidden in standalone PWAs (`display-mode: standalone` / `minimal-ui` / `window-controls-overlay`, or `navigator.standalone` on iOS), clearing site data or uninstalling before reconnect still drops unsent writes.
 - **Selective `beforeunload` guard (desktop browser tabs only):** Closing the tab triggers a browser confirmation only when `pendingUploads > 0` and either the app is effectively offline or the `3000ms` grace period has elapsed. Online, synced tabs close without friction. Standalone PWAs skip it too (local writes stay in IndexedDB and sync on next launch) and mobile browsers largely ignore `beforeunload` (tabs are suspended or discarded rather than closed via a prompt).
 
-### States 
+### States Screenshots
 
 <div align="center">
   <table border="0" style="width: 100%; border-collapse: collapse;">
@@ -241,7 +241,7 @@ Normal online edits don't flash `Sync (n)...` right away: the `3000ms` grace per
   </table>
 </div>
   
-### States with tooltips
+### States with tooltips Screenshots
 
 <div align="center">
   <table border="0" style="width: 100%; border-collapse: collapse;">
