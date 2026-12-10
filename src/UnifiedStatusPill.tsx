@@ -1,20 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useUnifiedSyncStatus } from "./hooks/useUnifiedSyncStatus";
-
-function isStandalonePwa(): boolean {
-  if (typeof window === "undefined") return false;
-
-  const isStandaloneDisplay =
-    window.matchMedia("(display-mode: standalone)").matches ||
-    window.matchMedia("(display-mode: minimal-ui)").matches ||
-    window.matchMedia("(display-mode: window-controls-overlay)").matches;
-
-  const isIosStandalone =
-    "standalone" in window.navigator &&
-    Boolean((window.navigator as Navigator & { standalone?: boolean }).standalone);
-
-  return isStandaloneDisplay || isIosStandalone;
-}
+import { isStandalonePwa } from "./utils/isStandalonePwa";
 
 export function UnifiedStatusPill() {
 
@@ -39,7 +25,7 @@ export function UnifiedStatusPill() {
       detail: "Connected. All your tasks are synced.",
     },
     syncing: {
-      dot: "bg-amber-500 animate-pulse",
+      dot: "bg-amber-400 animate-pulse",
       label: `Sync (${pendingUploads})...`,
       detail: "Connection detected, syncing your changes.",
     },
@@ -83,7 +69,7 @@ export function UnifiedStatusPill() {
           <p className="text-blue-300">{config.detail}</p>
 
           {status === "offline-pending" && !isStandalonePwa() && (
-            <p className="mt-2 pt-2 border-t border-blue-700 text-orange-300 font-medium">
+            <p className="mt-2 pt-2 border-t border-blue-700 text-orange-400 font-medium">
               Keep this tab open until you&apos;re back online if you&apos;re in private browsing or using temporary storage.
             </p>
           )}

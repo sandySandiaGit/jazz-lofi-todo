@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSyncStatus } from "jazz-tools/react";
 import { useRealNetworkStatus } from "./useRealNetworkStatus";
+import { isStandalonePwa } from "../utils/isStandalonePwa";
 
 export type UnifiedStatus = "online-synced" | "syncing" | "offline-clean" | "offline-pending";
 
@@ -24,9 +25,9 @@ export function useUnifiedSyncStatus(gracePeriodMs = 3000) {
     return () => clearTimeout(timer);
   }, [hasPending, gracePeriodMs]);
 
-  // beforeunload safeguard only when local writes haven't been sent yet 
-  // (when offline or past the grace period):
-  const hasUnsyncedRisk = hasPending && (isEffectivelyOffline || isGracePeriodOver);
+  // beforeunload safeguard only in browser tabs (not in "PWA standalone") 
+  // when local writes haven't been sent yet (when offline or past the grace period):
+  const hasUnsyncedRisk = hasPending && (isEffectivelyOffline || isGracePeriodOver) && !isStandalonePwa();
 
   useEffect(() => {
 
