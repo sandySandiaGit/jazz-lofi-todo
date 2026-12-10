@@ -202,10 +202,10 @@ The app treats itself as offline if **either** signal fails:
 
 | State | Pill | Meaning |
 | --- | --- | --- |
-| `online-synced` | ![blue dot](docs/dot-blue.svg) `Online` | Connected and all tasks are synced |
-| `syncing` | ![amber dot](docs/dot-amber.svg) `Sync (n)...` | Connected with `n` pending uploads past the `3000ms` grace period |
-| `offline-clean` | ![pink dot](docs/dot-pink.svg) `Offline` | Offline or unstable network, no unsent local writes |
-| `offline-pending` | ![orange dot](docs/dot-orange.svg) `Offline (n)` | Offline or unstable network with `n` local writes waiting for reconnection |
+| `online-synced` | ![blue dot](./docs/dot-blue.svg) `Online` | Connected and all tasks are synced |
+| `syncing` | ![amber dot](docs/./dot-amber.svg) `Sync (n)...` | Connected with `n` pending uploads past the `3000ms` grace period |
+| `offline-clean` | ![pink dot](./docs/dot-pink.svg) `Offline` | Offline or unstable network, no unsent local writes |
+| `offline-pending` | ![orange dot](./docs/dot-orange.svg) `Offline (n)` | Offline or unstable network with `n` local writes waiting for reconnection |
 
 Normal online edits don't flash `Sync (n)...` right away: the `3000ms` grace period absorbs short upload bursts.
 
