@@ -1,4 +1,4 @@
-const CACHE_NAME = "jazz-pwa-v49";
+const CACHE_NAME = "jazz-pwa-v60";
 const STATIC_SHELL = ["/", "/index.html"];
 
 // 1. INSTALL : Precache uniquement le shell de l'application (sans scan récursif fragile):
@@ -42,8 +42,17 @@ self.addEventListener("activate", (event) => {
 // 3. FETCH : Stratégies différenciées (WASM / Assets vs Navigation):
 // 3. FETCH : Differentiated strategies (WASM / Assets vs Navigation):
 self.addEventListener("fetch", (event) => {
+
   const { request } = event;
   const url = new URL(request.url);
+  //OR:
+  //const url = new URL(event.request.url);
+
+  // Aucune route API n'est interceptée par le cache du Service Worker:
+  // No API routes are intercepted by the Service Worker cache:
+  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/jazz/")) {
+    return;
+  }
 
   // On n'intercepte que les requêtes GET sur notre propre origine:
   // Intercept GET requests on own origin only:

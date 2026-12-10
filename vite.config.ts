@@ -9,9 +9,19 @@ export default defineConfig({
   ],
    server: {
     proxy: {
-      "/jazz": { target: "http://localhost:3001", ws: true },
+      "/jazz": { 
+        target: "http://localhost:3001", 
+        ws: true // Required for the Jazz WebSocket
+      },
+      "/api": {
+        target: "http://localhost:3001",
+        changeOrigin: true, // Proxies /api/status to Express - Redirige /api/status vers Express
+      },
     },
   },
 })
+
+
+
 
 

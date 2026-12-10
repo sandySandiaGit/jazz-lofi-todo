@@ -24,7 +24,14 @@ appExpress.use((_req, res, next) => {
 const server = createServer(appExpress);
 const port = Number(process.env.PORT) || 3001;
 
-// Explicitly set publicUrl on Render; leave undefined locally so Vite's forwarded Host works
+appExpress.get("/api/status", (_req, res) => {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+
+  res.status(200).json({ ok: true });
+});
+
+// Explicitly set publicUrl on Render, 
+// leave undefined locally so Vite's forwarded Host works:
 const publicBackendUrl = process.env.RENDER_EXTERNAL_URL
   ? `${process.env.RENDER_EXTERNAL_URL}/jazz`
   : undefined;
@@ -51,8 +58,15 @@ const jazz = createJazz({
 // Jazz sync & WebSocket middleware:
 appExpress.use('/jazz', (req: any, res: any, next: any) => jazz.nodeHandler(req, res, next));
 
-// Serve the built Vite frontend from dist/:
-appExpress.use(express.static(distPath));
+appExpress.use(
+  express.static(distPath, {
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith("sw.js")) {
+        res.setHeader("Cache-Control", "no-cache");
+      }
+    },
+  })
+);
 
 // SPA fallback for client-side routes:
 appExpress.get('/{*splat}', (_req, res) => {

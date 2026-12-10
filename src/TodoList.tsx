@@ -1,9 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useAll, useDb } from "jazz-tools/react";
 import { app, type Todo, type Category } from "./jazz.generated.ts";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { CATEGORY_ICONS, CATEGORY_COLORS } from "./constants";
 import { faFilePen, faTrashCan, faPlus, faBriefcase, faCircleCheck, faCircleDot, faChevronDown } from "@fortawesome/free-solid-svg-icons";
+import { UnifiedStatusPill } from "./UnifiedStatusPill.tsx";
 
 /**
  * APPROACH 1: Traditional Controlled Component
@@ -26,75 +27,13 @@ export default function TodoList() {
   const [newTodoTitle, setNewTodoTitle] = useState<string>("");
   // 1. Name the state exactly like the key expected by Jazz (for shorthand use in db.insert()):
   const [categoryId, setCategoryId] = useState<string | undefined>(undefined);
-  //const [selectedCategoryId, setSelectedCategoryId] = useState<string | undefined>(undefined);
+
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [isOnline, setIsOnline] = useState<boolean>(navigator.onLine);
+
   // Initialized with "All" so all todos are displayed on mount:
   const [activeFilterId, setActiveFilterId] = useState<string>("All");
   const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(false);
   const [todoToDelete, setTodoToDelete] = useState<string | null>(null);
-
-  const checkRealConnection = async (timeout = 3000): Promise<boolean> => {
-
-    if (!navigator.onLine) {
-      return false;
-    }
-
-    try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), timeout);
-
-      await fetch("https://httpbin.org", {
-        method: "HEAD",
-        cache: "no-store",
-        mode: "no-cors",
-        signal: controller.signal
-      });
-
-      clearTimeout(timeoutId);
-
-      console.log("We're really online !!!");
-
-      return true;
-
-    } catch (error: any) {
-
-      if (error.name === 'AbortError') {
-        console.warn("Lie-fi detected (timeout) !");
-      } else {
-        console.warn("Offline or network error !");
-      }
-      return false;
-    }
-  };
-
-  // Network connection test:
-  useEffect(() => {
-
-    // Run the check immediately on mount:
-    const triggerCheck = async () => {
-      const result = await checkRealConnection();
-      setIsOnline(result);
-    };
-
-    triggerCheck();
-
-    // Re-verify connection health every 10 seconds automatically:
-    const intervalId = setInterval(triggerCheck, 10000);
-
-    // Also run immediately if the browser fires a native state switch event:
-    const handleOnlineEvent = () => triggerCheck();
-    const handleOfflineEvent = () => setIsOnline(false);
-
-    window.addEventListener("online", handleOnlineEvent);
-    window.addEventListener("offline", handleOfflineEvent);
-
-    return () => {
-      clearInterval(intervalId);
-      window.removeEventListener("online", handleOnlineEvent);
-      window.removeEventListener("offline", handleOfflineEvent);
-    };
-  }, []);
 
   if (!app || !app.todos || !app.categories) {
     return (
@@ -112,62 +51,25 @@ export default function TodoList() {
     );
   }
 
-  // const filteredTodos = activeFilterId === "All"
-  //   ? todos
-  //   : todos.filter((todo) => {
-
-  //     // Guard clause / early return for tasks without a category:
-  //     // Using "!todo.categoryId" captures null, undefined, and empty string ("")
-  //     // Equivalent to: todo.categoryId === null || todo.categoryId === undefined || todo.categoryId === ""
-  //     if (activeFilterId === "none") return !todo.categoryId;
-
-  //     // Otherwise, compare the category IDs normally (implicit else):
-  //     return todo.categoryId === activeFilterId;
-  //   });
-
-  // OR ONE-LINER version:
+  // ONE-LINER version (see other versions in TodoListPureLofi.tsx for a more readable approach):
   const filteredTodos = activeFilterId === "All"
     ? todos
     : todos.filter((todo) => activeFilterId === "none" ? !todo.categoryId : todo.categoryId === activeFilterId);
-
-  // OR with a switch case:
-  // in case, later we add other special filters like "completed", "today", "archived"...
-  // ajoutes plus tard d'autres filtres spéciaux (ex: "completed", "today", "archived"), 
-  // car chaque cas aura sa propre ligne claire sans surcharger la boucle .filter().
-
-  // // OR with a switch statement:
-  // // Useful if we add more special filters later (e.g., "completed", "today", "archived"),
-  // // giving each case its own clear logic.
-  // const filteredTodos = (() => {
-  //   switch (activeFilterId) {
-  //     case "All":
-  //       // Displays all todos without filtering:
-  //       return todos;
-
-  //     case "none":
-  //       // Filters todos with no category (falsy categoryId):
-  //       return todos.filter((todo) => !todo.categoryId);
-
-  //     default:
-  //       // Filters todos by their category ID:
-  //       return todos.filter((todo) => todo.categoryId === activeFilterId);
-  //   }
-  // })();
 
   const handleAddTodo = (e: React.SubmitEvent<HTMLFormElement>) => {
 
     e.preventDefault();
 
-    // 2. Clean the string ONCE and evaluate using the exact field name (for shorthand use in db.insert())
+    // 2. Clean the string ONCE and evaluate using the exact field name (for shorthand use in db.insert()):
     const title = newTodoTitle.trim();
     if (!title) return; // Guard clause: blocks execution if the trimmed string is empty ("")
 
     // 3. Write the clean data to the local store: UI updates instantly, 
     // then the data is persisted in the background:
     db.insert(app.todos, {
-      title,       
+      title,
       done: false,
-      categoryId, 
+      categoryId,
     });
 
     // 4. Manual cleanup of the intermediate states:
@@ -201,10 +103,7 @@ export default function TodoList() {
             <FontAwesomeIcon icon={faFilePen} />
             <span>Tiny FullyLoFi To-Do</span>
           </h1>
-          <div className="flex items-center gap-1.5 bg-slate-100 px-2.5 py-2.5 sm:py-1 rounded-full text-xs font-medium text-slate-500">
-            <span className={`w-2 h-2 rounded-full ${isOnline ? 'bg-blue-900' : 'bg-pink-500'}`}></span>
-            <span className="hidden sm:inline" >{isOnline ? 'Online' : 'Offline'}</span>
-          </div>
+          <UnifiedStatusPill />
         </div>
 
         {/* Create Form: */}
@@ -215,7 +114,7 @@ export default function TodoList() {
               required pattern=".*\S.*"
               maxLength={30}
               value={newTodoTitle}
-              // Re-renders the component on every keypress:
+              // Re-render the component on every keypress:
               onChange={(e) => {
                 setNewTodoTitle(e.target.value)
                 console.log(

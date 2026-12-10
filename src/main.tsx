@@ -15,7 +15,6 @@ createRoot(document.getElementById('root')!).render(
 // the Vite local development server (which would break live hot-reloading/HMR updates).
 if ("serviceWorker" in navigator && import.meta.env.PROD) {
 
-  //let refreshing = false;
   const registerSW = () => {
     navigator.serviceWorker
       .register("/sw.js")

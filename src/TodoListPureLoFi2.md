@@ -34,70 +34,7 @@ export default function TodoListPureLoFi() {
   // Initialized with "All" so all todos are displayed on mount:
   const [activeFilterId, setActiveFilterId] = useState<string>("All");
   const [todoToDelete, setTodoToDelete] = useState<string | null>(null);
-  const [isOnline, setIsOnline] = useState<boolean>(navigator.onLine);
-
-  const checkRealConnection = async (timeout = 3000): Promise<boolean> => {
-
-    if (!navigator.onLine) {
-      return false;
-    }
-
-    try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), timeout);
-
-      await fetch("https://httpbin.org", {
-        method: "HEAD",
-        cache: "no-store",
-        mode: "no-cors",
-        signal: controller.signal
-      });
-
-      clearTimeout(timeoutId);
-
-      console.log("We're really online !!!");
-
-      return true;
-
-    } catch (error: any) {
-
-      if (error.name === 'AbortError') {
-        console.warn("Lie-fi detected (timeout) !");
-      } else {
-        console.warn("Offline or network error !");
-      }
-      return false;
-    }
-  };
-
-  // Network connection test:
-  useEffect(() => {
-
-    // Run the check immediately on mount:
-    const triggerCheck = async () => {
-      const result = await checkRealConnection();
-      setIsOnline(result);
-    };
-
-    triggerCheck();
-
-    // Re-verify connection health every 10 seconds automatically:
-    const intervalId = setInterval(triggerCheck, 10000);
-
-    // Also run immediately if the browser fires a native state switch event:
-    const handleOnlineEvent = () => triggerCheck();
-    const handleOfflineEvent = () => setIsOnline(false);
-
-    window.addEventListener("online", handleOnlineEvent);
-    window.addEventListener("offline", handleOfflineEvent);
-
-    return () => {
-      clearInterval(intervalId);
-      window.removeEventListener("online", handleOnlineEvent);
-      window.removeEventListener("offline", handleOfflineEvent);
-    };
-  }, []);
-
+ 
   if (!app || !app.todos || !app.categories) {
     return <p className="text-center text-slate-400 py-8 animate-pulse">Initializing Jazz schema...</p>;
   }
@@ -193,10 +130,7 @@ export default function TodoListPureLoFi() {
             <FontAwesomeIcon icon={faFilePen} />
             <span>Tiny FullyLoFi To-Do</span>
           </h1>
-          <div className="flex items-center gap-1.5 bg-slate-100 px-2.5 py-2.5 sm:py-1 rounded-full text-xs font-medium text-slate-500">
-            <span className={`w-2 h-2 rounded-full ${isOnline ? 'bg-blue-900' : 'bg-pink-500'}`}></span>
-            <span className="hidden sm:inline" >{isOnline ? 'Online' : 'Offline'}</span>
-          </div>
+          <UnifiedStatusPill />
         </div>
 
         {/* Uncontrolled Form (Native HTML only): */}

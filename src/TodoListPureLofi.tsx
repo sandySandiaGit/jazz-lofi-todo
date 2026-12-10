@@ -3,12 +3,13 @@
 // Reference: "React 19 Form Actions Explained | useActionState Hook" by Frontend Devs
 // Watch from 06:25 to 11:47: https://www.youtube.com/watch?v=NafMDSppo1M&t=402s
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useAll, useDb } from "jazz-tools/react";
 import { app, type Todo, type Category } from "./jazz.generated.ts";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { CATEGORY_ICONS, CATEGORY_COLORS } from "./constants";
 import { faFilePen, faTrashCan, faPlus, faBriefcase, faCircleCheck, faCircleDot } from "@fortawesome/free-solid-svg-icons";
+import { UnifiedStatusPill } from "./UnifiedStatusPill.tsx";
 
 /**
  * APPROACH 2: Pure Local-First Component (Uncontrolled / Native HTML + React 19 Form Actions)
@@ -34,69 +35,6 @@ export default function TodoListPureLoFi() {
   // Initialized with "All" so all todos are displayed on mount:
   const [activeFilterId, setActiveFilterId] = useState<string>("All");
   const [todoToDelete, setTodoToDelete] = useState<string | null>(null);
-  const [isOnline, setIsOnline] = useState<boolean>(navigator.onLine);
-
-  const checkRealConnection = async (timeout = 3000): Promise<boolean> => {
-
-    if (!navigator.onLine) {
-      return false;
-    }
-
-    try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), timeout);
-
-      await fetch("https://httpbin.org", {
-        method: "HEAD",
-        cache: "no-store",
-        mode: "no-cors",
-        signal: controller.signal
-      });
-
-      clearTimeout(timeoutId);
-
-      console.log("We're really online !!!");
-
-      return true;
-
-    } catch (error: any) {
-
-      if (error.name === 'AbortError') {
-        console.warn("Lie-fi detected (timeout) !");
-      } else {
-        console.warn("Offline or network error !");
-      }
-      return false;
-    }
-  };
-
-  // Network connection test:
-  useEffect(() => {
-
-    // Run the check immediately on mount:
-    const triggerCheck = async () => {
-      const result = await checkRealConnection();
-      setIsOnline(result);
-    };
-
-    triggerCheck();
-
-    // Re-verify connection health every 10 seconds automatically:
-    const intervalId = setInterval(triggerCheck, 10000);
-
-    // Also run immediately if the browser fires a native state switch event:
-    const handleOnlineEvent = () => triggerCheck();
-    const handleOfflineEvent = () => setIsOnline(false);
-
-    window.addEventListener("online", handleOnlineEvent);
-    window.addEventListener("offline", handleOfflineEvent);
-
-    return () => {
-      clearInterval(intervalId);
-      window.removeEventListener("online", handleOnlineEvent);
-      window.removeEventListener("offline", handleOfflineEvent);
-    };
-  }, []);
 
   if (!app || !app.todos || !app.categories) {
     return <p className="text-center text-slate-400 py-8 animate-pulse">Initializing Jazz schema...</p>;
@@ -170,8 +108,8 @@ export default function TodoListPureLoFi() {
   //   ? todos
   //   : todos.filter((todo) => activeFilterId === "none" ? !todo.categoryId : todo.categoryId === activeFilterId);
 
-  // OR with a switch statement:
-  // Useful if we add more special filters later (e.g., "completed", "today", "archived"),
+  // OR with a switch case:
+  // in case, later we add other special filters like "completed", "today", "archived"...
   // giving each case its own clear logic.
   // const filteredTodos = (() => {
   //   switch (activeFilterId) {
@@ -199,10 +137,7 @@ export default function TodoListPureLoFi() {
             <FontAwesomeIcon icon={faFilePen} />
             <span>Tiny FullyLoFi To-Do</span>
           </h1>
-          <div className="flex items-center gap-1.5 bg-slate-100 px-2.5 py-2.5 sm:py-1 rounded-full text-xs font-medium text-slate-500">
-            <span className={`w-2 h-2 rounded-full ${isOnline ? 'bg-blue-900' : 'bg-pink-500'}`}></span>
-            <span className="hidden sm:inline" >{isOnline ? 'Online' : 'Offline'}</span>
-          </div>
+          <UnifiedStatusPill />
         </div>
 
         {/* Uncontrolled Form (Native HTML + React 19 Engine): */}

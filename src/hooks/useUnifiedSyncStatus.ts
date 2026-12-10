@@ -1,0 +1,59 @@
+import { useEffect, useState } from "react";
+import { useSyncStatus } from "jazz-tools/react";
+import { useRealNetworkStatus } from "./useRealNetworkStatus";
+
+export type UnifiedStatus = "online-synced" | "syncing" | "offline-clean" | "offline-pending";
+
+export function useUnifiedSyncStatus(gracePeriodMs = 3000) {
+
+  const { isOnline } = useRealNetworkStatus();
+  const sync = useSyncStatus();
+  const [isGracePeriodOver, setIsGracePeriodOver] = useState(false);
+
+  // Considered offline if the anti-lie-fi check fails OR the Jazz WebSocket drops:
+  const isEffectivelyOffline = !isOnline || sync.link.state !== "connected";
+  const hasPending = sync.pendingUploads > 0;
+
+  useEffect(() => {
+
+    if (!hasPending) {
+      setIsGracePeriodOver(false);
+      return;
+    }
+    const timer = setTimeout(() => setIsGracePeriodOver(true), gracePeriodMs);
+    return () => clearTimeout(timer);
+  }, [hasPending, gracePeriodMs]);
+
+  // beforeunload safeguard only when local writes haven't been sent yet 
+  // (when offline or past the grace period):
+  const hasUnsyncedRisk = hasPending && (isEffectivelyOffline || isGracePeriodOver);
+
+  useEffect(() => {
+
+    if (!hasUnsyncedRisk) return;
+
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [hasUnsyncedRisk]);
+
+  // 4 clear states with no duplicates:
+  let status: UnifiedStatus = "online-synced";
+  if (isEffectivelyOffline && hasPending) {
+    status = "offline-pending";
+  } else if (isEffectivelyOffline && !hasPending) {
+    status = "offline-clean";
+  } else if (hasPending && isGracePeriodOver) {
+    status = "syncing";
+  }
+
+  return {
+    status,
+    pendingUploads: sync.pendingUploads,
+  };
+}
+
+
