@@ -24,6 +24,7 @@ The main purpose of this project was to experiment with **Jazz v2** 💙 and cel
 * **Installable PWA**: Configured web app manifest for seamless desktop and mobile PWA installation.
 * **Passkey & Recovery Phrase Identity Management**: Seamless account creation and session restoration using a **Passkey button** or a **Recovery Phrase manager**, ensuring persistent user identity across devices and browser sessions (see "Other UI Screenshots" section at the end of the README)
 * **Dual UI Paradigm Exploration**: Interactive toggle between traditional controlled React state and an approach leveraging native HTML `FormData` and React 19 actions.
+* **Connectivity & sync status pill**: a status dot with an interactive tooltip showing **real connectivity and sync progress**, reminding the user in browser tabs (especially **in private browsing**) not to close the tab while offline edits are still waiting to sync ([details](#sync-status-temporary-storage--data-loss-safeguards)).
 
 > 💡 **Architectural Evolution Note (v2 alpha.60 => 2.0.0-beta.2 & Render Hosting):**
 >
@@ -182,6 +183,96 @@ pnpm preview
 > Browser DevTools network emulation (such as *Network > Offline* or *Application > Service Workers > Offline checkbox*) may not fully intercept background WebSocket channels or local inter-tab worker sync used by Jazz `beta.6`.
 > 
 > To properly test offline mode and multi-device synchronization resilience, please test by temporarily **disabling your device's Wi-Fi / Ethernet connection** or switching to **Airplane Mode**.
+
+---
+
+## Sync Status, Temporary Storage & Data-Loss Safeguards
+
+Local-first apps still lose edits in one narrow case: writing offline in temporary storage (such as **Incognito**) and closing the tab before uploads flush. Because modern browsers align storage quotas to prevent fingerprinting, old `navigator.storage.estimate()` heuristics can no longer reliably detect private browsing, so in browser tabs, a tooltip warns about potential data loss instead of guessing. **In normal usage, that edge case doesn't come up: the app is meant to be launched from the home-screen or desktop icon created by the PWA installer, where there is no private-browsing mode**. When standalone mode is detected, **that warning stays hidden** (see screenshots and details below).\
+`UnifiedStatusPill` (`useUnifiedSyncStatus`) folds network and sync state into one indicator, adding two pending-upload states (`syncing` and `offline-pending`) on top of `online-synced` and `offline-clean`.
+
+### How offline is detected
+
+The app treats itself as offline if **either** signal fails:
+
+- the anti-lie-fi check (`useRealNetworkStatus`) fails
+- the Jazz WebSocket (`sync.link.state` from `useSyncStatus` Jazz hook) is not `"connected"`
+
+### The 4 states
+
+| State | Pill | Meaning |
+| --- | --- | --- |
+| `online-synced` | ![blue dot](docs/dot-blue.svg) `Online` | Connected and all tasks are synced |
+| `syncing` | ![amber dot](docs/dot-amber.svg) `Sync (n)...` | Connected with `n` pending uploads past the `3000ms` grace period |
+| `offline-clean` | ![pink dot](docs/dot-pink.svg) `Offline` | Offline or unstable network, no unsent local writes |
+| `offline-pending` | ![orange dot](docs/dot-orange.svg) `Offline (n)` | Offline or unstable network with `n` local writes waiting for reconnection |
+
+Normal online edits don't flash `Sync (n)...` right away: the `3000ms` grace period absorbs short upload bursts.
+
+### Temporary storage & tab-close protection
+
+- **Tooltip warning (browser tabs only):** Shown on `offline-pending` to remind the user to keep the tab open until reconnection if they are in private browsing or temporary storage. Hidden in standalone PWAs (`display-mode: standalone` / `minimal-ui` / `window-controls-overlay`, or `navigator.standalone` on iOS), clearing site data or uninstalling before reconnect still drops unsent writes.
+- **Selective `beforeunload` guard (desktop browser tabs only):** Closing the tab triggers a browser confirmation only when `pendingUploads > 0` and either the app is effectively offline or the `3000ms` grace period has elapsed. Online, synced tabs close without friction. Standalone PWAs skip it too (local writes stay in IndexedDB and sync on next launch) and mobile browsers largely ignore `beforeunload` (tabs are suspended or discarded rather than closed via a prompt).
+
+### States 
+
+<div align="center">
+  <table border="0" style="width: 100%; border-collapse: collapse;">
+    <tr>
+      <td align="center" valign="bottom" style="border: 0px solid transparent;">
+        <img alt="1" src="https://github.com/user-attachments/assets/94ea9118-bb74-492a-acc2-a4487927aab4" width="320" />
+        <p><b><code>Online</code></b></p>
+      </td>
+      <td align="center" valign="bottom" style="border: 0px solid transparent;">
+        <img alt="2" src="https://github.com/user-attachments/assets/0c294839-5365-48ff-96ff-6eeab8b6ba7d" width="320" />
+        <p><b><code>Offline</code></b></p>
+      </td>
+    </tr>
+    <tr>
+      <td align="center" valign="bottom" style="border: 0px solid transparent;">
+        <img alt="4" src="https://github.com/user-attachments/assets/c5a17798-f574-448e-a096-64983c6cc63d" width="320" />
+        <p><b><code>Syncing</code></b></p>
+      </td>
+      <td align="center" valign="bottom" style="border: 0px solid transparent;">
+        <img alt="3" src="https://github.com/user-attachments/assets/d25b7078-63f2-4990-9787-a9de605cdd58" width="320" />
+        <p><b><code>Offline & pending syncs</code></b></p>
+      </td>
+    </tr>
+  </table>
+</div>
+  
+### States with tooltips
+
+<div align="center">
+  <table border="0" style="width: 100%; border-collapse: collapse;">
+    <tr>
+      <td align="center" valign="bottom" style="border: 0px solid transparent;">
+        <img width="333" height="127" alt="online" src="https://github.com/user-attachments/assets/49291c73-b806-409a-8f8a-e4b20fb111ca" />
+         <p><b><code>Online</code></b></p>
+      </td>
+      <td align="center" valign="bottom" style="border: 0px solid transparent;">
+        <img width="334" height="147" alt="offline" src="https://github.com/user-attachments/assets/98ec5cf4-27ad-4164-b8a6-5460239bdc70" />
+        <p><b><code>Offline</code></b></p>
+      </td>
+      <td align="center" valign="bottom" style="border: 0px solid transparent;">
+        <img width="333" height="128" alt="syncing" src="https://github.com/user-attachments/assets/61a56f8a-b8d3-436b-a1cd-898750af51a2" />
+        <p><b><code>Syncing</code></b></p>
+      </td>
+    </tr>
+  </table>
+  <table border="0" style="width: 100%; border-collapse: collapse;">
+    <tr>
+     <td align="center" valign="bottom" style="border: 0px solid transparent;">
+        <img width="700"  alt="offline-pending-private-risk" src="https://github.com/user-attachments/assets/f726257c-2e4f-4d6e-a7a1-338ceabcc117" />
+        <p><b><code>Offline-pending in tabs</code></b></p>
+    </td>
+    <td align="center" valign="bottom" style="border: 0px solid transparent;">
+      <img width="700"  alt="pwa-pending-off" src="https://github.com/user-attachments/assets/6f12a81a-c39f-4dba-8aad-edf5330f48da" />
+      <p><b><code>Offline-pending in PWAs</code></b></p>
+    </td>
+  </tr>
+ </table>
+</div>
 
 ---
 
