@@ -21,8 +21,32 @@ export function useUnifiedSyncStatus(gracePeriodMs = 3000) {
       setIsGracePeriodOver(false);
       return;
     }
+
+    const startTime = Date.now();
+
+    // Checks if the grace period has already elapsed (e.g., after phone sleep):
+    const checkGraceElapsed = () => {
+      if (Date.now() - startTime >= gracePeriodMs) {
+        setIsGracePeriodOver(true);
+      }
+    };
+
+    // 1. Standard timer when the app stays active:
     const timer = setTimeout(() => setIsGracePeriodOver(true), gracePeriodMs);
-    return () => clearTimeout(timer);
+
+    // 2. Immediate catch-up if the phone wakes up after the grace period expired:
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        checkGraceElapsed();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
   }, [hasPending, gracePeriodMs]);
 
   // beforeunload safeguard only in browser tabs (not in "PWA standalone") 
@@ -40,7 +64,7 @@ export function useUnifiedSyncStatus(gracePeriodMs = 3000) {
     window.addEventListener("beforeunload", handleBeforeUnload);
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, [hasUnsyncedRisk]);
-
+  
   // 4 clear states with no duplicates:
   let status: UnifiedStatus = "online-synced";
   if (isEffectivelyOffline && hasPending) {
