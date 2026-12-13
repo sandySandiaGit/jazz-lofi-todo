@@ -200,12 +200,37 @@ The app treats itself as offline if **either** signal fails:
 
 ### The 4 states
 
-| State | Pill | Meaning |
-| --- | --- | --- |
-| `online-synced` | ![blue dot](./docs/dot-blue.svg) `Online` | Connected and all tasks are synced |
-| `syncing` | ![amber dot](docs/./dot-amber.svg) `Sync (n)...` | Connected with `n` pending uploads past the `3000ms` grace period |
-| `offline-clean` | ![pink dot](./docs/dot-pink.svg) `Offline` | Offline or unstable network, no unsent local writes |
-| `offline-pending` | ![orange dot](./docs/dot-orange.svg) `Offline (n)` | Offline or unstable network with `n` local writes waiting for reconnection |
+<table>
+  <thead>
+    <tr>
+      <th width="30%">State</th>
+      <th width="30%">Pill</th>
+      <th width="40%">Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong><code>online-synced</code></strong></td>
+      <td><img src="./docs/dot-blue.svg" alt="blue dot"> <code>Online</code></td>
+      <td>Connected and all tasks are synced</td>
+    </tr>
+    <tr>
+      <td><strong><code>syncing</code></strong></td>
+      <td><img src="./docs/dot-amber.svg" alt="amber dot"> <code>Sync (n)...</code></td>
+      <td>Connected with <code>n</code> pending uploads past the <code>3000ms</code> grace period</td>
+    </tr>
+    <tr>
+      <td><strong><code>offline-clean</code></strong></td>
+      <td><img src="./docs/dot-pink.svg" alt="pink dot"> <code>Offline</code></td>
+      <td>Offline or unstable network, no unsent local writes</td>
+    </tr>
+    <tr>
+      <td><strong><code>offline-pending</code></strong></td>
+      <td><img src="./docs/dot-orange.svg" alt="orange dot"> <code>Offline (n)</code></td>
+      <td>Offline or unstable network with <code>n</code> local writes waiting for reconnection</td>
+    </tr>
+  </tbody>
+</table>
 
 Normal online edits don't flash `Sync (n)...` right away: the `3000ms` grace period absorbs short upload bursts.
 
