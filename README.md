@@ -188,7 +188,7 @@ pnpm preview
 
 ## Sync Status, Temporary Storage & Data-Loss Safeguards
 
-Local-first apps still lose edits in one narrow case: writing offline in temporary storage (such as **Incognito**) and closing the tab before uploads flush. Because modern browsers align storage quotas to prevent fingerprinting, old `navigator.storage.estimate()` heuristics can no longer reliably detect private browsing, so in browser tabs, a tooltip warns about potential data loss instead of guessing. **In normal usage, that edge case doesn't come up: the app is meant to be launched from the home-screen or desktop icon created by the PWA installer, where there is no private-browsing mode**. When standalone mode is detected, **that warning stays hidden** (see screenshots and details below).\
+PWAs lose edits in one narrow case: writing offline in temporary storage (such as **Incognito**) and closing the tab before uploads flush. Because modern browsers align storage quotas to prevent fingerprinting, old `navigator.storage.estimate()` heuristics can no longer reliably detect private browsing, so in browser tabs, a tooltip warns about potential data loss instead of guessing. **In normal usage, that edge case doesn't come up: the app is meant to be launched from the home-screen or desktop icon created by the PWA installer, where there is no private-browsing mode**. When standalone mode is detected, **that warning stays hidden** (see screenshots and details below).\
 `UnifiedStatusPill` (`useUnifiedSyncStatus`) folds network and sync state into one indicator, adding two pending-upload states (`syncing` and `offline-pending`) on top of `online-synced` and `offline-clean`.
 
 ### How offline is detected
