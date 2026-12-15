@@ -10,6 +10,44 @@ export function useUnifiedSyncStatus(gracePeriodMs = 3000) {
   const { isOnline } = useRealNetworkStatus();
   const sync = useSyncStatus();
   const [isGracePeriodOver, setIsGracePeriodOver] = useState(false);
+  const [isPersisted, setIsPersisted] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (typeof navigator === "undefined" || !navigator.storage?.persisted) return;
+
+    // Cancellation flag in case the component unmounts while awaiting:
+    let cancelled = false;
+
+    const checkAndRequestPersistence = async () => {
+      try {
+        let persisted = await navigator.storage.persisted();
+
+        // Avoid calling navigator.storage.persist() unnecessarily
+        // if the component already unmounted during the first await:
+        if (cancelled) return;
+
+        // If installed as a PWA and not yet persistent, ask the browser to grant persistence:
+        if (!persisted && isStandalonePwa() && navigator.storage.persist) {
+          persisted = await navigator.storage.persist();
+        }
+
+        if (!cancelled) {
+          setIsPersisted(persisted);
+        }
+      } catch {
+        if (!cancelled) {
+          setIsPersisted(false);
+        }
+      }
+    };
+
+    checkAndRequestPersistence();
+
+    // Called on component unmount:
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Considered offline if the anti-lie-fi check fails OR the Jazz WebSocket drops:
   const isEffectivelyOffline = !isOnline || sync.link.state !== "connected";
@@ -49,9 +87,9 @@ export function useUnifiedSyncStatus(gracePeriodMs = 3000) {
     };
   }, [hasPending, gracePeriodMs]);
 
-  // beforeunload safeguard only in browser tabs (not in "PWA standalone") 
-  // when local writes haven't been sent yet (when offline or past the grace period):
-  const hasUnsyncedRisk = hasPending && (isEffectivelyOffline || isGracePeriodOver) && !isStandalonePwa();
+  // beforeunload safeguard when storage isn't guaranteed persistent (e.g., private browsing or storage pressure) 
+  // and local writes haven't synced yet:
+  const hasUnsyncedRisk = hasPending && (isEffectivelyOffline || isGracePeriodOver) && !isPersisted;
 
   useEffect(() => {
 
@@ -64,7 +102,7 @@ export function useUnifiedSyncStatus(gracePeriodMs = 3000) {
     window.addEventListener("beforeunload", handleBeforeUnload);
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, [hasUnsyncedRisk]);
-  
+
   // 4 clear states with no duplicates:
   let status: UnifiedStatus = "online-synced";
   if (isEffectivelyOffline && hasPending) {
@@ -78,6 +116,7 @@ export function useUnifiedSyncStatus(gracePeriodMs = 3000) {
   return {
     status,
     pendingUploads: sync.pendingUploads,
+    isPersisted,
   };
 }
 

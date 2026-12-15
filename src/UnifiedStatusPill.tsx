@@ -4,7 +4,7 @@ import { isStandalonePwa } from "./utils/isStandalonePwa";
 
 export function UnifiedStatusPill() {
 
-  const { status, pendingUploads } = useUnifiedSyncStatus();
+  const { status, pendingUploads, isPersisted } = useUnifiedSyncStatus();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -68,9 +68,11 @@ export function UnifiedStatusPill() {
           <p className="font-semibold mb-1">{config.label}</p>
           <p className="text-blue-300">{config.detail}</p>
 
-          {status === "offline-pending" && !isStandalonePwa() && (
+          {status === "offline-pending" && !isPersisted && (
             <p className="mt-2 pt-2 border-t border-blue-700 text-orange-400 font-medium">
-              Keep this tab open until you&apos;re back online if you&apos;re in private browsing or using temporary storage.
+              {isStandalonePwa()
+                ? "Your browser hasn't guaranteed persistent storage: avoid clearing device storage or closing until you're back online."
+                : "Keep this tab open until you&apos;re back online if you&apos;re in private browsing or using temporary storage."}
             </p>
           )}
         </div>

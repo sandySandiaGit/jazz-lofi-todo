@@ -24,6 +24,18 @@ export function useRealNetworkStatus() {
 
       if (!res.ok) return false;
 
+      // Verify JSON content-type and payload (data.ok === true) to reject captive portals
+      // or HTML fallback pages that return a 200 status code:
+      const contentType = res.headers.get("content-type");
+      if (!contentType || !contentType.includes("application/json")) {
+        return false;
+      }
+
+      const data = await res.json();
+      if (data?.ok !== true) {
+        return false;
+      }
+
       console.log("We're really online !!!");
 
       return true;

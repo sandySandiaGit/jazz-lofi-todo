@@ -26,7 +26,6 @@ const port = Number(process.env.PORT) || 3001;
 
 appExpress.get("/api/status", (_req, res) => {
   res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
-
   res.status(200).json({ ok: true });
 });
 
