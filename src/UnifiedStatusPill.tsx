@@ -72,9 +72,14 @@ export function UnifiedStatusPill() {
             <p className="mt-2 pt-2 border-t border-blue-700 text-orange-400 font-medium">
               {isStandalonePwa()
                 ? "Your browser hasn't guaranteed persistent storage: avoid clearing device storage or closing until you're back online."
-                : "Keep this tab open until you&apos;re back online if you&apos;re in private browsing or using temporary storage."}
+                : "Keep this tab open until you're back online if you're in private browsing or using temporary storage."}
             </p>
           )}
+
+           {/* Bloc de debug temporaire pour tests Android 15 */}
+          <p className="mt-2 pt-2 border-t border-blue-700/60 text-[11px] font-mono text-blue-200">
+            PWA: {isStandalonePwa() ? "yes" : "no"} · Persisted: {isPersisted ? "yes" : "no"}
+          </p>
         </div>
       )}
     </div>
