@@ -11,23 +11,33 @@ export function useUnifiedSyncStatus(gracePeriodMs = 3000) {
   const sync = useSyncStatus();
   const [isGracePeriodOver, setIsGracePeriodOver] = useState(false);
   const [isPersisted, setIsPersisted] = useState<boolean>(false);
+  const isPwa = isStandalonePwa();
 
   useEffect(() => {
-    if (typeof navigator === "undefined" || !navigator.storage?.persisted) return;
+  
+    // Only check/request persistence in standalone PWAs: `persisted()` is not a reliable
+    // signal in browser tabs (Chrome can report `true` in Incognito windows while still
+    // wiping all data on window close => confirmed on Android 15), and results vary by
+    // profile/origin. Installed PWAs cannot run in private browsing, making them safe to trust:
+    if (!isPwa || typeof navigator === "undefined" || !navigator.storage?.persisted) {
+       return;
+    }
 
     // Cancellation flag in case the component unmounts while awaiting:
     let cancelled = false;
 
     const checkAndRequestPersistence = async () => {
       try {
+
+        // Check whether persistent storage has already been granted for this PWA:
         let persisted = await navigator.storage.persisted();
 
         // Avoid calling navigator.storage.persist() unnecessarily
         // if the component already unmounted during the first await:
         if (cancelled) return;
 
-        // If installed as a PWA and not yet persistent, ask the browser to grant persistence:
-        if (!persisted && isStandalonePwa() && navigator.storage.persist) {
+        // If not already persisted, ask the browser to grant persistence for this PWA:
+        if (!persisted && navigator.storage.persist) {
           persisted = await navigator.storage.persist();
         }
 
@@ -43,11 +53,11 @@ export function useUnifiedSyncStatus(gracePeriodMs = 3000) {
 
     checkAndRequestPersistence();
 
-    // Called on component unmount:
+    // Cleanup on component unmount (or if `isPwa` changes):
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [isPwa]);
 
   // Considered offline if the anti-lie-fi check fails OR the Jazz WebSocket drops:
   const isEffectivelyOffline = !isOnline || sync.link.state !== "connected";
@@ -87,9 +97,19 @@ export function useUnifiedSyncStatus(gracePeriodMs = 3000) {
     };
   }, [hasPending, gracePeriodMs]);
 
-  // beforeunload safeguard when storage isn't guaranteed persistent (e.g., private browsing or storage pressure) 
-  // and local writes haven't synced yet:
-  const hasUnsyncedRisk = hasPending && (isEffectivelyOffline || isGracePeriodOver) && !isPersisted;
+// Storage is only considered durable when running as an installed PWA with granted persistence
+// (`isPersisted` alone is not enough, as regular tabs and private windows may still wipe data):
+const hasDurableStorage = isPwa && isPersisted;
+
+// Belt-and-suspenders safeguard: warn before closing when local writes are still
+// unsynced (offline or past the grace period) and storage isn't backed by an installed
+// PWA with persistent storage (`hasDurableStorage`).
+// Trade-off: regular tabs may get a harmless false-negative prompt even though data
+// usually survives reload, whereas requiring `isPwa` prevents a dangerous false-positive
+// in private browsing (where data is wiped on window close). Note that `beforeunload`
+// primarily protects desktop sessions: it is gated behind user-gesture / anti-spam
+// policies and is unsupported or skipped on mobile (e.g., iOS Safari or app-switcher close).
+const hasUnsyncedRisk = hasPending && (isEffectivelyOffline || isGracePeriodOver) && !hasDurableStorage;
 
   useEffect(() => {
 
@@ -117,6 +137,8 @@ export function useUnifiedSyncStatus(gracePeriodMs = 3000) {
     status,
     pendingUploads: sync.pendingUploads,
     isPersisted,
+    isPwa,
+    hasDurableStorage,
   };
 }
 

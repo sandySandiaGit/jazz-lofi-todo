@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useUnifiedSyncStatus } from "./hooks/useUnifiedSyncStatus";
-import { isStandalonePwa } from "./utils/isStandalonePwa";
 
 export function UnifiedStatusPill() {
 
-  const { status, pendingUploads, isPersisted } = useUnifiedSyncStatus();
+  const { status, pendingUploads, isPersisted, isPwa, hasDurableStorage, } = useUnifiedSyncStatus();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -68,17 +67,18 @@ export function UnifiedStatusPill() {
           <p className="font-semibold mb-1">{config.label}</p>
           <p className="text-blue-300">{config.detail}</p>
 
-          {status === "offline-pending" && !isPersisted && (
+          {status === "offline-pending" && !hasDurableStorage && (
             <p className="mt-2 pt-2 border-t border-blue-700 text-orange-400 font-medium">
-              {isStandalonePwa()
-                ? "Your browser hasn't guaranteed persistent storage: avoid clearing device storage or closing until you're back online."
-                : "Keep this tab open until you're back online if you're in private browsing or using temporary storage."}
+              {isPwa
+                ? "Your browser hasn't guaranteed persistent storage: avoid clearing device storage until you're back online."
+                : "Keep this tab open until you're back online: in a private window or with limited storage, your browser may erase offline changes when the tab closes."}
             </p>
           )}
 
-           {/* Bloc de debug temporaire pour tests Android 15 */}
+          {/* Bloc de debug temporaire pour tests Android 15: */}
           <p className="mt-2 pt-2 border-t border-blue-700/60 text-[11px] font-mono text-blue-200">
-            PWA: {isStandalonePwa() ? "yes" : "no"} · Persisted: {isPersisted ? "yes" : "no"}
+            PWA: {isPwa ? "yes" : "no"} · Persisted: {isPersisted ? "yes" : "no"} <br></br>
+            PWA + Persisted: {hasDurableStorage ? "yes" : "no"}
           </p>
         </div>
       )}
