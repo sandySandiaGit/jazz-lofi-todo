@@ -5,6 +5,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { CATEGORY_ICONS, CATEGORY_COLORS } from "./constants";
 import { faFilePen, faTrashCan, faPlus, faBriefcase, faCircleCheck, faCircleDot, faChevronDown } from "@fortawesome/free-solid-svg-icons";
 import { UnifiedStatusPill } from "./UnifiedStatusPill.tsx";
+import { ensurePersistence } from "./utils/ensurePersistence"
 
 /**
  * APPROACH 1: Traditional Controlled Component
@@ -63,6 +64,7 @@ export default function TodoList() {
     // 2. Clean the string ONCE and evaluate using the exact field name (for shorthand use in db.insert()):
     const title = newTodoTitle.trim();
     if (!title) return; // Guard clause: blocks execution if the trimmed string is empty ("")
+    void ensurePersistence("write")
 
     // 3. Write the clean data to the local store: UI updates instantly, 
     // then the data is persisted in the background:
@@ -78,18 +80,20 @@ export default function TodoList() {
   };
 
   const toggleTodo = (id: string, currentStatus: boolean) => {
+    void ensurePersistence("write")
     db.update(app.todos, id, { done: !currentStatus });
   };
 
   const handleLiveEdit = (id: string, newText: string) => {
+    void ensurePersistence("write")
     db.update(app.todos, id, { title: newText });
   };
 
   const confirmDeleteTodo = () => {
-    if (todoToDelete) {
-      db.delete(app.todos, todoToDelete);
-      setTodoToDelete(null);
-    }
+    if (!todoToDelete) return;
+    void ensurePersistence("write");
+    db.delete(app.todos, todoToDelete);
+    setTodoToDelete(null);
   };
 
   const selectedCategoryName = categories?.find((c: Category) => c.id === categoryId)?.name;

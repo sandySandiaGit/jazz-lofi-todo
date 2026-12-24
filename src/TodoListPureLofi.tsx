@@ -10,6 +10,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { CATEGORY_ICONS, CATEGORY_COLORS } from "./constants";
 import { faFilePen, faTrashCan, faPlus, faBriefcase, faCircleCheck, faCircleDot } from "@fortawesome/free-solid-svg-icons";
 import { UnifiedStatusPill } from "./UnifiedStatusPill.tsx";
+import { ensurePersistence } from "./utils/ensurePersistence"
 
 /**
  * APPROACH 2: Pure Local-First Component (Uncontrolled / Native HTML + React 19 Form Actions)
@@ -64,6 +65,7 @@ export default function TodoListPureLoFi() {
     // 2. Clean and evaluate using the exact field name (for shorthand use in db.insert()):
     const title = rawTitle.trim();
     if (!title) return; // Guard clause blocks execution if string is empty
+    void ensurePersistence("write")
 
     // 3. Write the clean data to the local store: UI updates instantly, 
     // then the data is persisted in the background:
@@ -75,18 +77,20 @@ export default function TodoListPureLoFi() {
   };
 
   const toggleTodo = (id: string, currentStatus: boolean) => {
+    void ensurePersistence("write")
     db.update(app.todos, id, { done: !currentStatus });
   };
 
   const handleLiveEdit = (id: string, newText: string) => {
+    void ensurePersistence("write")
     db.update(app.todos, id, { title: newText });
   };
 
   const confirmDeleteTodo = () => {
-    if (todoToDelete) {
-      db.delete(app.todos, todoToDelete);
-      setTodoToDelete(null);
-    }
+    if (!todoToDelete) return;
+    void ensurePersistence("write");
+    db.delete(app.todos, todoToDelete);
+    setTodoToDelete(null);
   };
 
   const filteredTodos = activeFilterId === "All"

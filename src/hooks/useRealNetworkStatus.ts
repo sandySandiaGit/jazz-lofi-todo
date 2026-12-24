@@ -1,109 +1,92 @@
-
 import { useState, useEffect } from "react";
+
+// Log only when the situation changes, to avoid one message every 10 seconds:
+let lastReport = "";
+
+function report(message: string, online = false): boolean {
+
+  if (message !== lastReport) {
+    lastReport = message;
+    (online ? console.log : console.warn)(message);
+  }
+  return online;
+}
+
+async function checkRealConnection(timeout = 3000): Promise<boolean> {
+
+  if (!navigator.onLine) return report("Offline (browser reports no network)");
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeout);
+
+  try {
+    const res = await fetch("/api/status", {
+      cache: "no-store",
+      signal: controller.signal,
+    });
+
+    if (!res.ok) return report(`Backend unreachable (HTTP ${res.status})`);
+
+    // Rejects captive portals and HTML fallback pages returned with a 200 status.
+    if (!res.headers.get("content-type")?.includes("application/json")) {
+      return report("Unexpected non-JSON response");
+    }
+
+    const data = await res.json();
+    if (data?.ok !== true) return report("Unexpected status payload");
+
+    return report("We're really online !!!", true);
+  } catch (error) {
+    return report(
+      error instanceof Error && error.name === "AbortError"
+        ? "Lie-fi detected (timeout) !"
+        : "Offline or network error !"
+    );
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
 
 export function useRealNetworkStatus() {
 
   const [isOnline, setIsOnline] = useState<boolean>(navigator.onLine);
 
-  const checkRealConnection = async (timeout = 3000): Promise<boolean> => {
-
-    if (!navigator.onLine) {
-      return false;
-    }
-
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), timeout);
-
-    try {
-
-      const res = await fetch("/api/status", {
-        method: "GET",
-        cache: "no-store",
-        signal: controller.signal,
-      });
-
-      if (!res.ok) return false;
-
-      // Verify JSON content-type and payload (data.ok === true) to reject captive portals
-      // or HTML fallback pages that return a 200 status code:
-      const contentType = res.headers.get("content-type");
-      if (!contentType || !contentType.includes("application/json")) {
-        return false;
-      }
-
-      const data = await res.json();
-      if (data?.ok !== true) {
-        return false;
-      }
-
-      console.log("We're really online !!!");
-
-      return true;
-
-    } catch (error: any) {
-
-      if (error.name === 'AbortError') {
-        console.warn("Lie-fi detected (timeout) !");
-      } else {
-        console.warn("Offline or network error !");
-      }
-      return false;
-
-    } finally {
-      clearTimeout(timeoutId);
-    }
-  };
-
   useEffect(() => {
-
     let isMounted = true;
 
     const triggerCheck = async () => {
-
-      // Mobile optimization:
-      // Skip the check if the document is hidden 
-      // (to avoid unnecessary network requests in background tabs):
+      // Skip the check in background tabs to avoid useless requests.
       if (document.visibilityState === "hidden") return;
 
       const result = await checkRealConnection();
-      if (isMounted) {
-        setIsOnline(result);
-      }
+      if (isMounted) setIsOnline(result);
     };
 
-    // 1. Immediate check on mount:
-    triggerCheck();
-
-    // 2. Periodic check every 10 seconds:
-    // (Note: This interval will be cleared on unmount to avoid memory leaks)
-    const intervalId = setInterval(triggerCheck, 10000);
-
-    // 3. Native browser network events:
-    const handleOnlineEvent = () => triggerCheck();
     const handleOfflineEvent = () => {
+      report("Offline (browser event)");
       if (isMounted) setIsOnline(false);
     };
 
-    // 4. Immediate wake-up on phone unlock or tab switch:
+    // Re-check immediately on phone unlock or tab switch.
     const handleVisibilityChange = () => {
-      if (document.visibilityState === "visible") {
-        triggerCheck();
-      }
+      if (document.visibilityState === "visible") triggerCheck();
     };
 
-    window.addEventListener("online", handleOnlineEvent);
+    triggerCheck();
+    const intervalId = setInterval(triggerCheck, 10000);
+
+    window.addEventListener("online", triggerCheck);
     window.addEventListener("offline", handleOfflineEvent);
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
       isMounted = false;
       clearInterval(intervalId);
-      window.removeEventListener("online", handleOnlineEvent);
+      window.removeEventListener("online", triggerCheck);
       window.removeEventListener("offline", handleOfflineEvent);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, []);
 
   return { isOnline };
-
 }
