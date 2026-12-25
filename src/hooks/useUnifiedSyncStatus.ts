@@ -2,8 +2,13 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useSyncStatus } from "jazz-tools/react";
 import { useRealNetworkStatus } from "./useRealNetworkStatus";
-import { isStandalonePwa } from "../utils/isStandalonePwa";
-import { ensurePersistence, getPersisted, subscribePersistence } from "../utils/ensurePersistence";
+import { isStandalonePwa, subscribeDisplayMode } from "../utils/isStandalonePwa";
+import {
+  ensurePersistence,
+  getPersisted,
+  refreshPersisted,
+  subscribePersistence,
+} from "../utils/ensurePersistence";
 
 export type UnifiedStatus = "online-synced" | "syncing" | "offline-clean" | "offline-pending";
 
@@ -12,7 +17,12 @@ export function useUnifiedSyncStatus(gracePeriodMs = 3000) {
   const { isOnline } = useRealNetworkStatus();
   const sync = useSyncStatus();
   const [isGracePeriodOver, setIsGracePeriodOver] = useState(false);
-  const [isPwa] = useState(isStandalonePwa)  // evaluated once
+  
+  // Reactive: on desktop, installing can move the open tab into an app window
+  // without reloading the page:
+  const isPwa = useSyncExternalStore(subscribeDisplayMode, isStandalonePwa);
+
+
   const isPersisted = useSyncExternalStore(subscribePersistence, getPersisted)
 
   // Considered offline if the anti-lie-fi check fails OR the Jazz connection drops:
@@ -25,6 +35,11 @@ export function useUnifiedSyncStatus(gracePeriodMs = 3000) {
     if (isPwa) void ensurePersistence("load")
   }, [isPwa])
 
+  // Re-read the state right when it matters for the warning (no prompt).
+  useEffect(() => {
+    void refreshPersisted();
+  }, [isPwa, isEffectivelyOffline, hasPending]);
+
   // Only show "syncing" if changes stay pending longer than the grace period:
   useEffect(() => {
 
@@ -36,7 +51,7 @@ export function useUnifiedSyncStatus(gracePeriodMs = 3000) {
     const startTime = Date.now();
     const timer = setTimeout(() => setIsGracePeriodOver(true), gracePeriodMs);
 
-    // Catch up immediately if a sleeping phone wakes after the delay expired.
+    // Catch up immediately if a sleeping phone wakes after the delay expired:
     const handleVisibilityChange = () => {
       if (document.visibilityState === "visible" && Date.now() - startTime >= gracePeriodMs) {
         setIsGracePeriodOver(true);
@@ -52,8 +67,6 @@ export function useUnifiedSyncStatus(gracePeriodMs = 3000) {
 
   // Storage is only trusted for an installed PWA with granted persistence.
   // persisted() alone is not enough: Chrome reported true in a private tab.
-  // and although in regular tabs data would usually survive, Chrome reported false! ==========> ASK !!!!!!!!!!!!!
-  // peut-être que c'est parce que l'app n'était pas encore considérée comme importante ou ... voir web.dev
   const hasDurableStorage = isPwa && isPersisted;
 
   // Extra safeguard: native prompt before closing while offline with unsynced
