@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState, useId } from "react";
 import { useUnifiedSyncStatus } from "./hooks/useUnifiedSyncStatus";
+import { usePwaInstallPrompt } from "./hooks/usePwaInstallPrompt";
 
 export function UnifiedStatusPill() {
 
-  const { status, pendingUploads, isPwa, hasDurableStorage, } = useUnifiedSyncStatus();
+  const { status, pendingUploads, isPwa, hasDurableStorage } = useUnifiedSyncStatus();
+  const { canPromptNatively, isIos, triggerInstall } = usePwaInstallPrompt()
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const tooltipId = useId();
+  const canInstall = !isPwa && (canPromptNatively || isIos)
 
   // Close on outside tap or Escape:
   useEffect(() => {
@@ -76,20 +79,36 @@ export function UnifiedStatusPill() {
       {isOpen && (
         <div
           id={tooltipId}
-          role="tooltip"
-          className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-2rem)] p-3 rounded-xl bg-blue-900 text-white text-xs leading-relaxed shadow-lg z-50"
+          role="dialog"
+          aria-label="Sync status details"
+          className="absolute right-0 top-full z-50 w-72 max-w-[calc(100vw-2rem)] pt-2"
         >
-          <p className="font-semibold mb-1">{config.label}</p>
-          <p className="text-blue-300">{config.detail}</p>
+          <div className="p-3 rounded-xl bg-blue-900 text-white text-xs leading-relaxed shadow-lg">
+            <p className="font-semibold mb-1">{config.label}</p>
+            <p className="text-blue-300">{config.detail}</p>
 
-          {status === "offline-pending" && !hasDurableStorage && (
+            {status === "offline-pending" && !hasDurableStorage && (
 
-            <p className="mt-2 pt-2 border-t border-blue-700 text-orange-400 font-medium">
-              {isPwa
-                ? "Local storage isn't guaranteed persistent: keep this window open and make sure your device has free space until you're back online."
-                : "Keep this tab open until you're back online. A private window erases unsynced changes when closed, and with low disk space your browser may delete offline data. Installing the app is safer."}
-            </p>
-          )}
+              <p className="mt-2 pt-2 border-t border-blue-700 text-orange-400 font-bold">
+                {isPwa
+                  ? "Local storage isn't guaranteed persistent: keep this window open and make sure your device has free space until you're back online."
+                  : "Keep this tab open until you're back online. A private window erases unsynced changes when closed, and with low disk space your browser may delete offline data. Installing the app is safer."}
+              </p>
+            )}
+
+            {status !== "offline-pending" && canInstall && (
+              canPromptNatively ? (
+                <button type="button" onClick={triggerInstall}
+                  className="mt-2 cursor-pointer font-semibold underline underline-offset-2 text-blue-300 hover:text-white">
+                  Install the app for safer offline storage
+                </button>
+              ) : (
+                <p className="mt-2 text-blue-300">
+                  Tip: sync first, then tap Share → Add to Home Screen.
+                </p>
+              )
+            )}
+          </div>
         </div>
       )}
     </div>

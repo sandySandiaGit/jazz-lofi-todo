@@ -18,7 +18,8 @@ export function PwaInstallBanner() {
           <p className="mt-1 text-blue-200 leading-relaxed">
             {canPromptNatively
               ? "Installed apps get safer offline storage and open like any other app."
-              : "Tap Share (square with arrow), then \"Add to Home Screen\" for safer offline storage."}
+              : "Tap Share (square with arrow), then \"Add to Home Screen\" for safer offline storage. Sync your changes first: unsynced browser data doesn't carry over to the installed app."
+            }
           </p>
         </div>
 

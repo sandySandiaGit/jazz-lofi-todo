@@ -73,7 +73,7 @@ export default function TodoList() {
       done: false,
       categoryId,
     });
-
+    
     // 4. Manual cleanup of the intermediate states:
     setNewTodoTitle("");
     setCategoryId(undefined)
