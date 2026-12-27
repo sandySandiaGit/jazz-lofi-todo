@@ -388,12 +388,23 @@ Normal online edits don't flash `Sync (n)...` right away: the `3000ms` grace per
   <table border="0" style="width: 100%; border-collapse: collapse;">
     <tr>
       <td align="center" valign="bottom" style="border: 0px solid transparent;">
-        <img alt="banner-android" src="https://github.com/user-attachments/assets/d10d2c57-1f15-484d-a0bd-9d3e17a8a9b5" width="700" />
-        <p><b><code>Android PWA Banner</code></b></p>
+        <img width="500" alt="banner-android" src="https://github.com/user-attachments/assets/d10d2c57-1f15-484d-a0bd-9d3e17a8a9b5" />
+        <p><b><code>Android & Desktop Chromium PWA Banner</code></b></p>
+      </td>
+    </tr>
+  </table>
+</div>
+
+<div align="center">
+  <table border="0" style="width: 100%; border-collapse: collapse;">
+    <tr>
+      <td align="center" valign="bottom" style="border: 0px solid transparent;">
+        <img alt="macos-safari" src="https://github.com/user-attachments/assets/cec7ae0f-709c-4722-888c-f902e554a0fe" width="700" />
+        <p><b><code>macOS Safari PWA Banner</code></b></p>
       </td>
       <td align="center" valign="bottom" style="border: 0px solid transparent;">
         <img alt="banner-ios" src="https://github.com/user-attachments/assets/7ca77ddc-88b4-4e8f-a3a4-ebd5e6d9e8e6" width="700" />
-        <p><b><code>iOS PWA Banner</code></b></p>
+        <p><b><code>iOS / iPadOS PWA Banner</code></b></p>
       </td>
     </tr>
   </table>
