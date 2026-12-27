@@ -21,10 +21,10 @@ The main purpose of this project was to experiment with **Jazz v2** 💙 and cel
 * **100% Offline Capable**: Custom Cache-First Service Worker ensures the application loads instantly and remains 100% operational without an active internet connection.
 * **Automatic Mesh Synchronization**: Background real-time state sync with `cloud.jazz.tools` as soon as network connectivity is restored.
 * **High-Performance Memory Isolation**: Configured with COOP (`same-origin`) and COEP (`credentialless`) headers for optimal browser memory isolation (`SharedArrayBuffer`).
-* **Installable PWA**: Configured web app manifest for seamless desktop and mobile PWA installation.
 * **Passkey & Recovery Phrase Identity Management**: Seamless account creation and session restoration using a **Passkey button** or a **Recovery Phrase manager**, ensuring persistent user identity across devices and browser sessions (see "Other UI Screenshots" section at the end of the README)
 * **Dual UI Paradigm Exploration**: Interactive toggle between traditional controlled React state and an approach leveraging native HTML `FormData` and React 19 actions.
-* **Connectivity & sync status pill**: a status dot with an interactive tooltip showing **real connectivity and sync progress**, reminding the user in browser tabs (especially **in private browsing**) not to close the tab while offline edits are still waiting to sync ([details](#sync-status-temporary-storage--data-loss-safeguards)).
+* **Installable PWA with Persistent Storage & Install Nudge**: Configured web app manifest for seamless desktop and mobile installation, requesting `navigator.storage.persist()` (on launch in standalone mode, and on first write in browser tabs or unpersisted PWAs) to protect offline data against browser eviction, while gently encouraging browser-tab visitors to install via a dismissible banner (PwaInstallBanner) as well as contextual install links or instructions inside the status tooltip (both online and offline).
+* **Connectivity & Sync Status Pill**: A status dot with an interactive tooltip showing **real connectivity and sync progress**, warning about unsent offline edits when storage isn't durable (browser tabs, private browsing, or a PWA without persistence), backed by a selective `beforeunload` guard ([details](https://github.com/sandySandiaGit/jazz-lofi-todo#sync-status-persistent-storage--data-loss-safeguards)).
 
 > 💡 **Architectural Evolution Note (v2 alpha.60 => 2.0.0-beta.2 & Render Hosting):**
 >
