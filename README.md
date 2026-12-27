@@ -189,8 +189,9 @@ pnpm preview
 ## Sync Status, Persistent Storage & Data-Loss Safeguards
 Even though an installed PWA runs in its own window (never in private browsing), users can still open the app URL directly in a regular or Incognito / Private Browsing tab. If they make offline edits in a private window and close it before reconnecting, or if the browser evicts best-effort storage under disk pressure, those changes can be wiped forever.
 Because modern browsers align storage quotas to prevent fingerprinting (making old `navigator.storage.estimate()` heuristics unreliable for detecting private browsing), and because `navigator.storage.persisted()` can report misleading states in browser tabs (for instance, in my tests, Chrome Incognito on Android 15 reported `persisted() === true` while still wiping all data on window close), the app adopts a PWA-first safety model instead of guessing:
-- **Installed PWA** (`hasDurableStorage = isPwa && isPersisted`): When running in standalone mode (`display-mode: standalone / minimal-ui / window-controls-overlay`, or `navigator.standalone` on iOS), the app checks `navigator.storage.persisted()` and calls `navigator.storage.persist()` on mount to protect IndexedDB/OPFS data against automatic browser eviction under storage pressure, with a second attempt on the first write if needed. When both `isPwa` and `isPersisted` are true, the warning and `beforeunload` prompt stay hidden. If `persist()` is declined by the browser, the PWA safely falls back to the warning and `beforeunload` guard.
-- **Browser tabs** (`!isPwa`): Following web.dev persistent-storage best practices, the app waits until the user's first write (add, toggle, edit or delete) to call `navigator.storage.persist()`, at most once per page load. This avoids a confusing permission prompt on page load (notably in Firefox) while protecting normal tabs against storage-pressure eviction if granted. However, the result is intentionally ignored for UI safeguards (`hasDurableStorage` stays `false`), keeping the warning and `beforeunload` guard active so private windows or unpersisted tabs never lose data without notice, while gently nudging visitors to install the PWA via a dismissible banner (`PwaInstallBanner`).
+- **Installed PWA** (`hasDurableStorage = isPwa && isPersisted`): when running in standalone mode (`display-mode: standalone / minimal-ui / window-controls-overlay`, or `navigator.standalone` on iOS), the app checks `navigator.storage.persisted()` and calls `navigator.storage.persist()` on mount to protect IndexedDB/OPFS data against automatic browser eviction under storage pressure, with a second attempt on the first write if needed. When both `isPwa` and `isPersisted` are true, the warning and `beforeunload` prompt stay hidden. If `persist()` is declined by the browser, the PWA safely falls back to the warning and `beforeunload` guard.
+- **Browser tabs** (`!isPwa`): following web.dev persistent-storage best practices, the app waits until the user's first write (add, toggle, edit or delete) to call `navigator.storage.persist()`, at most once per page load. This avoids a confusing permission prompt on page load (notably in Firefox) while protecting normal tabs against storage-pressure eviction if granted. However, the result is intentionally ignored for UI safeguards (`hasDurableStorage` stays `false`), keeping the warning and `beforeunload` guard active so private windows or unpersisted tabs never lose data without notice, while gently nudging visitors to install the PWA via a dismissible banner (`PwaInstallBanner`). \
+  
 `UnifiedStatusPill` (`useUnifiedSyncStatus`) folds network and sync state into one indicator, adding two pending-upload states (`syncing` and `offline-pending`) on top of `online-synced` and `offline-clean`.
 
 ### How offline is detected
@@ -237,10 +238,10 @@ The app treats itself as offline if **either** signal fails:
 Normal online edits don't flash `Sync (n)...` right away: the `3000ms` grace period absorbs short upload bursts.
 
 ### Data-loss safeguards & PWA install prompt
-- **Contextual tooltip warning** (`!hasDurableStorage`): Shown on `offline-pending` whenever durable storage isn't guaranteed. In browser tabs, it reminds the user to keep the tab open, explains the private-window and low-disk-space risks, and suggests installing the app. In an installed PWA where `persist()` wasn't granted, it warns the user to keep the window open and maintain free device space until reconnected.
-- **Selective `beforeunload` guard** (primarily desktop): Closing the tab or window triggers a browser confirmation when `pendingUploads > 0`, the app is offline, and `!hasDurableStorage`. Online sessions and persisted PWAs close without friction. Note that browsers gate `beforeunload` behind user-gesture / anti-spam policies and mobile browsers largely ignore it when closing apps from the task switcher, making the visual pill the primary safeguard on phones.
-- **Dismissible PWA install banner** (`PwaInstallBanner`): Encourages browser-tab visitors to install the PWA for safer offline storage (native install prompt in Chromium browsers on Android/Desktop, manual instructions on iOS). Once dismissed, it stays hidden for 30 days.
-- **CTA in the tooltip** featuring a one-click install button on Android and Desktop, or a "Share → Add to Home Screen" prompt on iOS.
+- **Contextual tooltip warning** (`!hasDurableStorage`): shown on `offline-pending` whenever durable storage isn't guaranteed. In browser tabs, it reminds the user to keep the tab open, explains the private-window and low-disk-space risks, and suggests installing the app. In an installed PWA where `persist()` wasn't granted, it warns the user to keep the window open and maintain free device space until reconnected.
+- **Selective `beforeunload` guard** (primarily desktop): closing the tab or window triggers a browser confirmation when `pendingUploads > 0`, the app is offline, and `!hasDurableStorage`. Online sessions and persisted PWAs close without friction. Note that browsers gate `beforeunload` behind user-gesture / anti-spam policies and mobile browsers largely ignore it when closing apps from the task switcher, making the visual pill the primary safeguard on phones.
+- **Dismissible PWA install banner** (`PwaInstallBanner`): encourages browser-tab visitors to install the PWA for safer offline storage (native install prompt in Chromium browsers on Android/Desktop, manual instructions on iOS/iPadOS and macOS Safari; hidden on Firefox Desktop). Once dismissed, it stays hidden for 30 days.
+- **CTA in the tooltip**: available both online and offline in browser tabs (excluding Firefox Desktop), featuring a one-click install button on Android and Desktop Chromium browsers, a "Share → Add to Home Screen" tip on iOS/iPadOS, or a "File → Add to Dock" tip on macOS Safari.
 
 ### States Screenshots
 
@@ -273,7 +274,7 @@ Normal online edits don't flash `Sync (n)...` right away: the `3000ms` grace per
 
 #### I. Online / Offline
 
-**A. Android & Desktop — Chromium browsers (Chrome, Edge, Opera on Windows, Linux & macOS)**
+**A. Android & Desktop - Chromium browsers (Brave, Chrome, Edge, Opera on Linux, Windows & macOS)**
 
 <div align="center">
   <table border="0" style="width: 100%; border-collapse: collapse;">
@@ -317,10 +318,7 @@ Normal online edits don't flash `Sync (n)...` right away: the `3000ms` grace per
   </table>
 </div>
 
-
-
-
-**C. Firefox Desktop (Windows, Linux & macOS)**
+**C. Firefox Desktop (Linux, Windows & macOS)**
 
 > **Note:** Mozilla Firefox Desktop does not natively support PWA installation.
 
