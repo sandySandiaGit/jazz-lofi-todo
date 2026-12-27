@@ -186,7 +186,7 @@ pnpm preview
 
 ---
 
-### Sync Status, Persistent Storage & Data-Loss Safeguards
+## Sync Status, Persistent Storage & Data-Loss Safeguards
 Even though an installed PWA runs in its own window (never in private browsing), users can still open the app URL directly in a regular or Incognito / Private Browsing tab. If they make offline edits in a private window and close it before reconnecting, or if the browser evicts best-effort storage under disk pressure, those changes can be wiped forever.
 Because modern browsers align storage quotas to prevent fingerprinting (making old `navigator.storage.estimate()` heuristics unreliable for detecting private browsing), and because `navigator.storage.persisted()` can report misleading states in browser tabs (for instance, in my tests, Chrome Incognito on Android 15 reported `persisted() === true` while still wiping all data on window close), the app adopts a PWA-first safety model instead of guessing:
 - **Installed PWA** (`hasDurableStorage = isPwa && isPersisted`): When running in standalone mode (`display-mode: standalone / minimal-ui / window-controls-overlay`, or `navigator.standalone` on iOS), the app checks `navigator.storage.persisted()` and calls `navigator.storage.persist()` on mount to protect IndexedDB/OPFS data against automatic browser eviction under storage pressure, with a second attempt on the first write if needed. When both `isPwa` and `isPersisted` are true, the warning and `beforeunload` prompt stay hidden. If `persist()` is declined by the browser, the PWA safely falls back to the warning and `beforeunload` guard.
@@ -236,7 +236,7 @@ The app treats itself as offline if **either** signal fails:
 
 Normal online edits don't flash `Sync (n)...` right away: the `3000ms` grace period absorbs short upload bursts.
 
-#### Data-loss safeguards & PWA install prompt
+### Data-loss safeguards & PWA install prompt
 - **Contextual tooltip warning** (`!hasDurableStorage`): Shown on `offline-pending` whenever durable storage isn't guaranteed. In browser tabs, it reminds the user to keep the tab open, explains the private-window and low-disk-space risks, and suggests installing the app. In an installed PWA where `persist()` wasn't granted, it warns the user to keep the window open and maintain free device space until reconnected.
 - **Selective `beforeunload` guard** (primarily desktop): Closing the tab or window triggers a browser confirmation when `pendingUploads > 0`, the app is offline, and `!hasDurableStorage`. Online sessions and persisted PWAs close without friction. Note that browsers gate `beforeunload` behind user-gesture / anti-spam policies and mobile browsers largely ignore it when closing apps from the task switcher, making the visual pill the primary safeguard on phones.
 - **Dismissible PWA install banner** (`PwaInstallBanner`): Encourages browser-tab visitors to install the PWA for safer offline storage (native install prompt in Chromium browsers on Android/Desktop, manual instructions on iOS). Once dismissed, it stays hidden for 30 days.
@@ -271,38 +271,120 @@ Normal online edits don't flash `Sync (n)...` right away: the `3000ms` grace per
   
 ### States with tooltips Screenshots
 
+#### I. Online / Offline
+
+**A. Android & Desktop — Chromium browsers (Chrome, Edge, Opera on Windows, Linux & macOS)**
+
 <div align="center">
   <table border="0" style="width: 100%; border-collapse: collapse;">
     <tr>
       <td align="center" valign="bottom" style="border: 0px solid transparent;">
-        <img width="333" height="127" alt="online" src="https://github.com/user-attachments/assets/49291c73-b806-409a-8f8a-e4b20fb111ca" />
-         <p><b><code>Online</code></b></p>
+        <img alt="online with link" src="https://github.com/user-attachments/assets/21b7ff30-2d9e-44c5-958b-8102f3798520" width="700" />
+        <p><b><code>Online with install link</code></b></p>
       </td>
       <td align="center" valign="bottom" style="border: 0px solid transparent;">
-        <img width="334" height="147" alt="offline" src="https://github.com/user-attachments/assets/98ec5cf4-27ad-4164-b8a6-5460239bdc70" />
+        <img alt="offline with link" src="https://github.com/user-attachments/assets/d3d57ef1-e4af-499d-ad91-d847b04a34c0" width="700" />
+        <p><b><code>Offline with install link</code></b></p>
+      </td>
+    </tr>
+  </table>
+</div>
+
+**B. iOS / iPadOS & macOS Safari**
+
+<div align="center">
+  <table border="0" style="width: 100%; border-collapse: collapse;">
+    <tr>
+      <td align="center" valign="bottom" style="border: 0px solid transparent;">
+        <img alt="Online iOS instructions" src="https://github.com/user-attachments/assets/cad810da-c17c-4a48-9fc1-15745279ff57" width="700" />
+        <p><b><code>Online with instructions iOS / iPadOS</code></b></p>
+      </td>
+      <td align="center" valign="bottom" style="border: 0px solid transparent;">
+        <img alt="Offline iOS instructions" src="https://github.com/user-attachments/assets/ef4f4773-9537-46ba-bdbc-a042d04d2c26" width="700" />
+        <p><b><code>Offline with instructions iOS / iPadOS</code></b></p>
+      </td>
+    </tr>
+    <tr>
+      <td align="center" valign="bottom" style="border: 0px solid transparent;">
+        <img alt="Online iOS instructions" src="https://github.com/user-attachments/assets/65f10eb0-cfef-4ee8-bb89-125434bb5313" width="700" />
+        <p><b><code>Online with instructions macOS Safari </code></b></p>
+      </td>
+      <td align="center" valign="bottom" style="border: 0px solid transparent;">
+        <img alt="Offline iOS instructions" src="https://github.com/user-attachments/assets/8a81ff09-19b1-462e-9485-5dd5dc248244" width="700" />
+        <p><b><code>Offline with instructions macOS Safari </code></b></p>
+      </td>
+    </tr>
+  </table>
+</div>
+
+
+
+
+**C. Firefox Desktop (Windows, Linux & macOS)**
+
+> **Note:** Mozilla Firefox Desktop does not natively support PWA installation.
+
+<div align="center">
+  <table border="0" style="width: 100%; border-collapse: collapse;">
+    <tr>
+      <td align="center" valign="bottom" style="border: 0px solid transparent;">
+        <img alt="Online Firefox Desktop" src="https://github.com/user-attachments/assets/0d4eaa68-efeb-4513-b8c8-744c10a49677" width="700" />
+        <p><b><code>Online</code></b></p>
+      </td>
+      <td align="center" valign="bottom" style="border: 0px solid transparent;">
+        <img alt="Offline Firefox Desktop" src="https://github.com/user-attachments/assets/b27a0bb4-bde1-49d6-8204-e48e2acb1fcb" width="700" />
         <p><b><code>Offline</code></b></p>
       </td>
+    </tr>
+  </table>
+</div>
+
+#### II. Syncing
+
+<div align="center">
+  <table border="0" style="width: 100%; border-collapse: collapse;">
+    <tr>
       <td align="center" valign="bottom" style="border: 0px solid transparent;">
-        <img width="333" height="128" alt="syncing" src="https://github.com/user-attachments/assets/61a56f8a-b8d3-436b-a1cd-898750af51a2" />
+        <img width="500" alt="syncing" src="https://github.com/user-attachments/assets/61a56f8a-b8d3-436b-a1cd-898750af51a2" />
         <p><b><code>Syncing</code></b></p>
       </td>
     </tr>
   </table>
+</div>
+  
+#### III. Offline-pending
+
+**A. Installed PWAs**
+
+  <div align="center">
   <table border="0" style="width: 100%; border-collapse: collapse;">
     <tr>
      <td align="center" valign="bottom" style="border: 0px solid transparent;">
-        <img width="700"  alt="offline-pending-private-risk" src="https://github.com/user-attachments/assets/f726257c-2e4f-4d6e-a7a1-338ceabcc117" />
-        <p><b><code>Offline-pending in tabs</code></b></p>
+        <img width="700"  alt="pwa-pending-off" src="https://github.com/user-attachments/assets/6f12a81a-c39f-4dba-8aad-edf5330f48da" />
+        <p><b><code>With persistent storage granted</code></b></p>
     </td>
     <td align="center" valign="bottom" style="border: 0px solid transparent;">
-      <img width="700"  alt="pwa-pending-off" src="https://github.com/user-attachments/assets/6f12a81a-c39f-4dba-8aad-edf5330f48da" />
-      <p><b><code>Offline-pending in PWAs</code></b></p>
+      <img width="700"  alt="pwa-not-persisted" src="https://github.com/user-attachments/assets/1ba8792f-118e-44d0-8c60-7a0ef0f6d99b" />
+      <p><b><code>With no persistent storage granted</code></b></p>
     </td>
   </tr>
  </table>
 </div>
 
-### PWA banners Screenshots
+**B. Browser Tabs (Standard & Private)**
+
+<div align="center">
+  <table border="0" style="width: 100%; border-collapse: collapse;">
+    <tr>
+      <td align="center" valign="bottom" style="border: 0px solid transparent;">
+        <img width="500" alt="pending-offline" src="https://github.com/user-attachments/assets/d963d12d-84ae-4911-b617-baa5376ffde9" />
+        <p><b><code>Assuming persistent storage is never granted</code></b></p>
+      </td>
+    </tr>
+  </table>
+</div>
+
+### PWA Install Banners Screenshots (excluding Firefox Desktop)
 
 <div align="center">
   <table border="0" style="width: 100%; border-collapse: collapse;">
