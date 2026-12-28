@@ -389,7 +389,7 @@ Normal online edits don't flash `Sync (n)...` right away: the `3000ms` grace per
     <tr>
       <td align="center" valign="bottom" style="border: 0px solid transparent;">
         <img width="500" alt="banner-android" src="https://github.com/user-attachments/assets/d10d2c57-1f15-484d-a0bd-9d3e17a8a9b5" />
-        <p><b><code>Android & Desktop Chromium PWA Banner</code></b></p>
+        <p><b><code>Android & Desktop Chromium Banner</code></b></p>
       </td>
     </tr>
   </table>
@@ -400,11 +400,11 @@ Normal online edits don't flash `Sync (n)...` right away: the `3000ms` grace per
     <tr>
       <td align="center" valign="bottom" style="border: 0px solid transparent;">
         <img alt="add-to-home-without-sync-first" src="https://github.com/user-attachments/assets/587a35b1-8f83-4699-b75c-25882eaef2ea" width="700" />
-        <p><b><code>iOS / iPadOS PWA Banner</code></b></p>
+        <p><b><code>iOS / iPadOS Banner</code></b></p>
       </td>
       <td align="center" valign="bottom" style="border: 0px solid transparent;">
         <img alt="banner-ios" src="https://github.com/user-attachments/assets/7ca77ddc-88b4-4e8f-a3a4-ebd5e6d9e8e6" width="700" />
-        <p><b><code>iOS / iPadOS PWA Banner with offline-pending syncs</code></b></p>
+        <p><b><code>iOS / iPadOS Banner with offline-pending syncs</code></b></p>
       </td>
     </tr>
   </table>
@@ -415,11 +415,11 @@ Normal online edits don't flash `Sync (n)...` right away: the `3000ms` grace per
     <tr>
       <td align="center" valign="bottom" style="border: 0px solid transparent;">
         <img alt="add-to-dock-without-sync-first" src="https://github.com/user-attachments/assets/21d96ecf-76b9-425d-978c-67038cc80768" width="700" />
-        <p><b><code>macOS Safari PWA Banner</code></b></p>
+        <p><b><code>macOS Safari Banner</code></b></p>
       </td>
       <td align="center" valign="bottom" style="border: 0px solid transparent;">
         <img alt="macos-safari" src="https://github.com/user-attachments/assets/cec7ae0f-709c-4722-888c-f902e554a0fe" width="700" />
-        <p><b><code>macOS Safari PWA Banner with offline-pending syncs</code></b></p>
+        <p><b><code>macOS Safari banner with offline-pending syncs</code></b></p>
       </td>
     </tr>
   </table>
