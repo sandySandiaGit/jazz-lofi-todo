@@ -5,12 +5,11 @@ import { usePwaInstallPrompt } from "./hooks/usePwaInstallPrompt";
 export function UnifiedStatusPill() {
 
   const { status, pendingUploads, isPwa, hasDurableStorage } = useUnifiedSyncStatus();
-  const { canPromptNatively, isIos, triggerInstall } = usePwaInstallPrompt()
+  const { canInstall, canPromptNatively, isMacSafari, triggerInstall } = usePwaInstallPrompt();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const tooltipId = useId();
-  const canInstall = !isPwa && (canPromptNatively || isIos)
-
+  
   // Close on outside tap or Escape:
   useEffect(() => {
 
@@ -98,13 +97,19 @@ export function UnifiedStatusPill() {
 
             {status !== "offline-pending" && canInstall && (
               canPromptNatively ? (
-                <button type="button" onClick={triggerInstall}
+                <button
+                  type="button"
+                  onClick={triggerInstall}
                   className="mt-2 cursor-pointer font-semibold underline underline-offset-2 text-blue-300 hover:text-white">
                   Install the app for safer offline storage
                 </button>
+
               ) : (
+
                 <p className="mt-2 text-blue-300">
-                  Tip: sync first, then tap Share → Add to Home Screen.
+                  {isMacSafari
+                    ? "Tip: click Share → Add to Dock."
+                    : "Tip: tap Share → Add to Home Screen."}
                 </p>
               )
             )}
@@ -114,3 +119,4 @@ export function UnifiedStatusPill() {
     </div>
   );
 }
+

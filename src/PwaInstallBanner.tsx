@@ -1,10 +1,22 @@
+import { useSyncStatus } from "jazz-tools/react";
 import { usePwaInstallPrompt } from "./hooks/usePwaInstallPrompt";
+
 
 export function PwaInstallBanner() {
 
-  const { canShowBanner, canPromptNatively, triggerInstall, dismiss } = usePwaInstallPrompt();
+  const { canShowBanner, canPromptNatively, isMacSafari, triggerInstall, dismiss } = usePwaInstallPrompt();
+  const { pendingUploads } = useSyncStatus();
 
   if (!canShowBanner) return null;
+
+  const baseInstruction = isMacSafari
+    ? 'Click Share (square with arrow) or File, then "Add to Dock" for safer offline storage.'
+    : 'Tap Share (square with arrow), then "Add to Home Screen" for safer offline storage.';
+
+  const syncWarning =
+    pendingUploads > 0
+      ? " Sync your changes first: unsynced browser data doesn't carry over to the installed app."
+      : "";
 
   return (
     <div
@@ -18,7 +30,7 @@ export function PwaInstallBanner() {
           <p className="mt-1 text-blue-200 leading-relaxed">
             {canPromptNatively
               ? "Installed apps get safer offline storage and open like any other app."
-              : "Tap Share (square with arrow), then \"Add to Home Screen\" for safer offline storage. Sync your changes first: unsynced browser data doesn't carry over to the installed app."
+              : `${baseInstruction}${syncWarning}`
             }
           </p>
         </div>
