@@ -4,6 +4,7 @@ import TodoList from "./TodoList.tsx";
 import TodoListPureLoFi from "./TodoListPureLofi.tsx";
 import { AccountAuthBar } from "./AccountAuthBar.tsx";
 import { PwaInstallBanner } from "./PwaInstallBanner.tsx";
+import { WriteFailureBanner } from "./WriteFailureBanner.tsx";
 
 export default function App() {
 
@@ -37,6 +38,7 @@ export default function App() {
 
       {usePureLoFi ? <TodoListPureLoFi /> : <TodoList />}
       <PwaInstallBanner />
+      <WriteFailureBanner />
 
     </JazzProvider>
   );

@@ -69,13 +69,14 @@ export function useUnifiedSyncStatus(gracePeriodMs = 3000) {
   // persisted() alone is not enough: Chrome reported true in a private tab.
   const hasDurableStorage = isPwa && isPersisted;
 
-  // Extra safeguard: native prompt before closing while offline with unsynced
-  // changes and no durable storage.
+  // Extra safeguard (belt-and-braces): native prompt before closing while offline
+  // with unsynced changes and no durable storage.
   // Trade-off: in regular tabs the prompt may appear although data would usually
   // survive. Trusting persisted() there would silence it in private windows,
   // exactly where data is wiped on close.
-  // `beforeunload` is not guaranteed: browsers may suppress it, and it often ==> predre phrase de Joe (anti-spam)
-  // does not fire on mobile. The status pill remains the main safeguard.
+  // Note: beforeunload is not a guarantee: browsers may suppress it (as an
+  // anti-pop-over/under spam protection), and it often does not fire on mobile.
+  // The status pill remains the main safeguard.
   const hasUnsyncedRisk = hasPending && isEffectivelyOffline && !hasDurableStorage
 
   useEffect(() => {

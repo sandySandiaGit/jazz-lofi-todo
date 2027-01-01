@@ -5,7 +5,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { CATEGORY_ICONS, CATEGORY_COLORS } from "./constants";
 import { faFilePen, faTrashCan, faPlus, faBriefcase, faCircleCheck, faCircleDot, faChevronDown } from "@fortawesome/free-solid-svg-icons";
 import { UnifiedStatusPill } from "./UnifiedStatusPill.tsx";
-import { ensurePersistence } from "./utils/ensurePersistence"
+import { guardedWrite } from "./utils/guardedWrite"
 
 /**
  * APPROACH 1: Traditional Controlled Component
@@ -64,15 +64,14 @@ export default function TodoList() {
     // 2. Clean the string ONCE and evaluate using the exact field name (for shorthand use in db.insert()):
     const title = newTodoTitle.trim();
     if (!title) return; // Guard clause: blocks execution if the trimmed string is empty ("")
-    void ensurePersistence("write")
-
+    
     // 3. Write the clean data to the local store: UI updates instantly, 
     // then the data is persisted in the background:
-    db.insert(app.todos, {
-      title,
-      done: false,
-      categoryId,
-    });
+    guardedWrite(() => db.insert(app.todos, { 
+      title, 
+      done: false, 
+      categoryId 
+    }))
     
     // 4. Manual cleanup of the intermediate states:
     setNewTodoTitle("");
@@ -80,19 +79,20 @@ export default function TodoList() {
   };
 
   const toggleTodo = (id: string, currentStatus: boolean) => {
-    void ensurePersistence("write")
-    db.update(app.todos, id, { done: !currentStatus });
+    guardedWrite(() => db.update(app.todos, id, { 
+      done: !currentStatus 
+    }))
   };
 
   const handleLiveEdit = (id: string, newText: string) => {
-    void ensurePersistence("write")
-    db.update(app.todos, id, { title: newText });
+    guardedWrite(() => db.update(app.todos, id, { 
+      title: newText 
+    }))
   };
 
   const confirmDeleteTodo = () => {
     if (!todoToDelete) return;
-    void ensurePersistence("write");
-    db.delete(app.todos, todoToDelete);
+      guardedWrite(() => db.delete(app.todos, todoToDelete))
     setTodoToDelete(null);
   };
 

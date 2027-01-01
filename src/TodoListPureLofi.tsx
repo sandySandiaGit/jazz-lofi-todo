@@ -10,7 +10,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { CATEGORY_ICONS, CATEGORY_COLORS } from "./constants";
 import { faFilePen, faTrashCan, faPlus, faBriefcase, faCircleCheck, faCircleDot } from "@fortawesome/free-solid-svg-icons";
 import { UnifiedStatusPill } from "./UnifiedStatusPill.tsx";
-import { ensurePersistence } from "./utils/ensurePersistence"
+import { guardedWrite } from "./utils/guardedWrite"
 
 /**
  * APPROACH 2: Pure Local-First Component (Uncontrolled / Native HTML + React 19 Form Actions)
@@ -65,31 +65,31 @@ export default function TodoListPureLoFi() {
     // 2. Clean and evaluate using the exact field name (for shorthand use in db.insert()):
     const title = rawTitle.trim();
     if (!title) return; // Guard clause blocks execution if string is empty
-    void ensurePersistence("write")
-
+    
     // 3. Write the clean data to the local store: UI updates instantly, 
     // then the data is persisted in the background:
-    db.insert(app.todos, {
-      title,
-      done: false,
-      categoryId,
-    });
+    guardedWrite(() => db.insert(app.todos, { 
+      title, 
+      done: false, 
+      categoryId 
+    }))
   };
 
   const toggleTodo = (id: string, currentStatus: boolean) => {
-    void ensurePersistence("write")
-    db.update(app.todos, id, { done: !currentStatus });
+    guardedWrite(() => db.update(app.todos, id, { 
+      done: !currentStatus 
+    }))
   };
 
   const handleLiveEdit = (id: string, newText: string) => {
-    void ensurePersistence("write")
-    db.update(app.todos, id, { title: newText });
+    guardedWrite(() => db.update(app.todos, id, { 
+      title: newText 
+    }))
   };
 
   const confirmDeleteTodo = () => {
     if (!todoToDelete) return;
-    void ensurePersistence("write");
-    db.delete(app.todos, todoToDelete);
+    guardedWrite(() => db.delete(app.todos, todoToDelete))
     setTodoToDelete(null);
   };
 
