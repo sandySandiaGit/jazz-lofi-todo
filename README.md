@@ -240,7 +240,6 @@ Normal online edits don't flash `Sync (n)...` right away: the `3000ms` grace per
 ### Data-loss safeguards & PWA install prompt
 
 - **Centralized write guard (`guardedWrite`)**: every Jazz write (`db.insert`, `db.update`, `db.delete`) goes through one function instead of repeating logic in each handler. It takes the write as a closure (rather than patching db methods, which keeps Jazz's types intact) and:
-
 1. requests persistent storage before running it (first write per page load, inside the user gesture; a second attempt for the installed PWA) 
 2. returns Jazz's result untouched
 3. confirms in the background, with `wait({ tier: "local" })`, that the write reached local persistence, logging and reporting any failure. `wait` is feature-detected, so the guard keeps working if a Jazz version doesn't expose it.
@@ -252,6 +251,17 @@ Normal online edits don't flash `Sync (n)...` right away: the `3000ms` grace per
   ```
 
 - **Write failure banner (`WriteFailureBanner`)**: if a local write can't be confirmed, a dismissible alert tells the user that the change couldn't be saved on the device and asks them to check their storage space and try again. Failures are held in a tiny external store (`writeFailures`) read with `useSyncExternalStore`.
+
+  <div align="center">
+  <table border="0" style="width: 100%; border-collapse: collapse;">
+    <tr>
+      <td align="center" valign="bottom" style="border: 0px solid transparent;">
+        <img width="371" alt="Failed local write alert screenshot" src="https://github.com/user-attachments/assets/9238432e-70cc-412f-b310-e6944bb2e313" />
+      </td>
+    </tr>
+  </table>
+</div>
+
 - **Contextual tooltip warning** (`!hasDurableStorage`): shown on `offline-pending` whenever durable storage isn't guaranteed. In browser tabs, it reminds the user to keep the tab open, explains the private-window and low-disk-space risks, and suggests installing the app. In an installed PWA where `persist()` wasn't granted, it warns the user to keep the window open and maintain free device space until reconnected.
 - **Selective `beforeunload` guard** (primarily desktop): closing the tab or window triggers a browser confirmation when `pendingUploads > 0`, the app is offline, and `!hasDurableStorage`. Online sessions and persisted PWAs close without friction. Note that browsers gate `beforeunload` behind user-gesture / anti-spam policies and mobile browsers largely ignore it when closing apps from the task switcher, making the visual pill the primary safeguard on phones.
 - **Dismissible PWA install banner** (`PwaInstallBanner`): encourages browser-tab visitors to install the PWA for safer offline storage (native install prompt in Chromium browsers on Android/Desktop, manual instructions on iOS/iPadOS and macOS Safari, dynamically warning users to sync first when pendingUploads > 0, **since Safari isolates installed app storage from browser tabs**, hidden on Firefox Desktop). Once dismissed, it stays hidden for 30 days.
